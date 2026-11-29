@@ -1,0 +1,26 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "polish",
+  "scope": "site",
+  "prompt": "Handled: free homepage previews for Metro Manila local businesses",
+  "signature": "CSS laptop that opens on scroll and shows a sample homepage",
+  "waived": [
+   "29 laptop shadow",
+   "67 caution tape and sticker caps"
+  ],
+  "sections": [
+   "hero",
+   "tape",
+   "intro",
+   "services",
+   "projects",
+   "prices",
+   "founders",
+   "process",
+   "insights",
+   "cta"
+  ],
+  "date": "2026-11-26"
+ }
+]
