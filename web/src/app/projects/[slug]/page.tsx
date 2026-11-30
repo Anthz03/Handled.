@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink } from "lucide-react";
 import { Reveal, SplitWords, Stagger, StaggerItem } from "@/components/Motion";
 import { DemoBadge } from "@/components/DemoBadge";
 import { MockupPanel } from "@/components/Mockup";
 import { ServiceCard } from "@/components/ServiceCard";
 import { CTA } from "@/components/CTA";
-import { getProject, getService, projects } from "@/lib/data";
+import { getProject, getService, projectKindLabel, projects } from "@/lib/data";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -17,7 +17,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = getProject((await params).slug);
-  return p ? { title: `${p.title} (Concept Project)`, description: p.summary } : {};
+  return p ? { title: `${p.title} (${projectKindLabel[p.kind]})`, description: p.summary } : {};
 }
 
 export default async function ProjectDetail({ params }: Props) {
@@ -35,10 +35,18 @@ export default async function ProjectDetail({ params }: Props) {
           </Link>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <span className="text-sm text-white/70">{p.category}</span>
-            <DemoBadge dark />
+            <DemoBadge dark kind={p.kind} />
           </div>
           <h1 className="display-xl mt-5 max-w-4xl"><SplitWords text={p.title} /></h1>
-          <Reveal delay={0.3}><p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">{p.overview}</p></Reveal>
+          <Reveal delay={0.3}>
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">{p.overview}</p>
+            {p.credit && <p className="mt-4 max-w-2xl text-sm text-white/60">{p.credit}</p>}
+            {p.link && (
+              <a href={p.link.href} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-navy transition-colors hover:bg-brand hover:text-on-brand">
+                {p.link.label} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )}
+          </Reveal>
         </div>
       </section>
 
@@ -48,7 +56,7 @@ export default async function ProjectDetail({ params }: Props) {
             <MockupPanel type={p.mock} className="mx-auto max-w-5xl rounded-[2.5rem] bg-brand! p-8 md:p-16" />
           </div>
         </Reveal>
-        <p className="mt-4 text-center text-sm text-slate">Concept mockup</p>
+        <p className="mt-4 text-center text-sm text-slate">Illustration, not a screenshot</p>
       </section>
 
       <section className="container-x grid gap-12 pb-20 lg:grid-cols-[1.4fr_1fr]">
@@ -58,7 +66,7 @@ export default async function ProjectDetail({ params }: Props) {
             <p className="mt-3 text-lg leading-relaxed text-navy">{p.problem}</p>
           </div>
           <div>
-            <h2 className="text-3xl font-extrabold text-navy">Proposed solution</h2>
+            <h2 className="text-3xl font-extrabold text-navy">Our solution</h2>
             <p className="mt-3 text-lg leading-relaxed text-navy">{p.solution}</p>
           </div>
           <div>
@@ -97,13 +105,13 @@ export default async function ProjectDetail({ params }: Props) {
             </ul>
           </div>
           <div className="rounded-3xl bg-soft p-7">
-            <h2 className="font-display text-sm font-bold text-brand">Expected benefits</h2>
+            <h2 className="font-display text-sm font-bold text-brand">What it delivers</h2>
             <ul className="mt-4 space-y-3">
               {p.benefits.map((b) => (
                 <li key={b} className="flex items-start gap-3 text-sm text-slate"><Check className="mt-0.5 h-4 w-4 shrink-0 text-brand" /> {b}</li>
               ))}
             </ul>
-            <p className="mt-4 text-xs text-slate/80">Expected benefits of this type of solution. Not measured results.</p>
+            <p className="mt-4 text-xs text-slate/80">Benefits of this type of solution, not measured results.</p>
           </div>
         </aside>
       </section>

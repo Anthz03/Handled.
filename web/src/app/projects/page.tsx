@@ -6,17 +6,17 @@ import { CTA } from "@/components/CTA";
 
 export const metadata: Metadata = {
   title: "Our Projects",
-  description: "Concept and demonstration projects showing the websites, systems, databases, and designs Handled builds.",
+  description: "Client work, prototypes, and course projects showing the websites and systems Handled builds.",
 };
 
 export default function Projects() {
   return (
     <>
-      <PageHeader title="What we can build for you." body="Explore our concept projects across websites, systems, databases, and design." />
+      <PageHeader title="What we can build for you." body="Real client work, prototypes, and projects we've built across websites, systems, and databases." />
       <section className="container-x py-20">
         <p className="mb-12 flex items-start gap-3 rounded-2xl bg-brand/10 p-5 text-sm text-navy">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-          These are internal demonstration (concept) projects created to show our capabilities. They are not client engagements.
+          Each project is labeled: client project, prototype, course project, or concept. Team projects credit what we built.
         </p>
         <ProjectFilter />
       </section>

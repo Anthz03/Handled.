@@ -11,7 +11,7 @@ export function ProjectCard({ p, large }: { p: Project; large?: boolean }) {
       <div className="flex flex-1 flex-col pt-6">
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-sm text-slate">{p.category}</span>
-          <DemoBadge />
+          <DemoBadge kind={p.kind} />
         </div>
         <div className="mt-3 flex items-start justify-between gap-4">
           <h3 className="text-2xl font-extrabold text-navy transition-colors group-hover:text-brand">{p.title}</h3>

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ExternalLink } from "lucide-react";
 import type { Founder } from "@/lib/data";
 
@@ -9,12 +10,17 @@ export function FounderCard({ f, full, i = 0 }: { f: Founder; full?: boolean; i?
   return (
     <article className={`pop pop-hover group relative h-full rounded-xl bg-white p-3 hover:rotate-0 ${tilts[i % 2]}`}>
       <span aria-hidden="true" className="absolute -top-3 left-1/2 z-10 h-7 w-24 -translate-x-1/2 rotate-[-4deg] bg-mist/80 shadow-sm" />
-      {/* [PLACEHOLDER] Replace with a professional portrait: <Image src="/team/name.jpg" fill className="object-cover" ... /> */}
-      <div className={`relative aspect-[4/3] overflow-hidden rounded-md border-2 border-ink ${photoBg[i % 2]}`} aria-label="Portrait placeholder" role="img">
-        <div className="grid-bg-light absolute inset-0" />
-        <span className="absolute inset-0 grid place-items-center font-display text-8xl font-extrabold tracking-tighter text-ink transition-transform duration-500 ease-[var(--ease-bounce)] group-hover:-rotate-6 group-hover:scale-110">
-          {f.initials}
-        </span>
+      <div className={`relative aspect-[4/3] overflow-hidden rounded-md border-2 border-ink ${photoBg[i % 2]}`}>
+        {f.photo ? (
+          <Image src={f.photo} alt={`Portrait of ${f.name}`} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover object-[50%_25%] transition-transform duration-500 group-hover:scale-105" />
+        ) : (
+          <>
+            <div className="grid-bg-light absolute inset-0" />
+            <span role="img" aria-label="Portrait placeholder" className="absolute inset-0 grid place-items-center font-display text-8xl font-extrabold tracking-tighter text-ink transition-transform duration-500 ease-[var(--ease-bounce)] group-hover:-rotate-6 group-hover:scale-110">
+              {f.initials}
+            </span>
+          </>
+        )}
       </div>
       <div className="px-4 pb-4 pt-6">
         <p className="inline-block rounded-full border-2 border-ink px-3 py-0.5 text-xs font-bold text-ink">{f.role}</p>
@@ -40,7 +46,7 @@ export function FounderCard({ f, full, i = 0 }: { f: Founder; full?: boolean; i?
             </div>
           </div>
         )}
-        <a href={f.linkedin} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-navy transition-colors hover:text-brand">
+        <a href={f.linkedin} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-navy transition-colors hover:text-brand">
           LinkedIn <ExternalLink className="h-3.5 w-3.5" />
         </a>
       </div>

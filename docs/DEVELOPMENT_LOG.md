@@ -135,3 +135,22 @@
 - Texture size is capped at 1.25x and by the GPU's max texture size.
 
 **Verified:** typecheck and lint pass; screenshots of the open laptop at the top, middle and end of the page scroll.
+
+## 2026-11-29: Real founder profiles
+**Done**
+- Added both founders' details to `founders` in `web/src/lib/data.ts`: Jed Lawrence Engbino (Co-Founder / Technical Lead) and Kyle Anthony Magalona (Co-Founder / Solutions Lead). Bios, skills, and background come only from each founder's LinkedIn profile. Current projects and activities are deliberately left out.
+- Portraits added at `web/public/team/` and an optional `photo` field on `Founder`. `FounderCard` shows the photo with `next/image` (cropped toward the face) and falls back to the initials tile when no photo is set. LinkedIn links open in a new tab.
+
+**Verified:** typecheck and lint pass; the team page shows both photos and details in the browser.
+
+## 2026-11-29: Real projects in the portfolio
+**Why:** the founders' own work is stronger proof than made-up concepts.
+
+**Done**
+- Replaced five of the six concept projects in `projects` (`web/src/lib/data.ts`) with: Heron Freight Corporate Website (client), One Optics Clinic Booking Platform (prototype), Barangay Management System (client, team project), Supplier & Inventory System (course), ClickShift Staff Scheduling (course), and Revora Verified Onboarding (course). The Restaurant Business Website concept stays as the food and drinks example.
+- New `kind`, `credit`, and `link` fields on `Project`, with `projectKindLabel`. `DemoBadge` now shows the real status (client projects get a solid border). Detail pages show the credit line and an outside link when there is one; page titles carry the status.
+- Removed "concept projects" wording from the projects page, related-projects heading, filter empty state, homepage phone section, and Terms.
+- Details come from the founders' portfolio write-ups and the live Heron Freight site. Removed slugs (inventory-management-system, employee-management-system, database-architecture-erd, business-analytics-dashboard, appointment-booking-system) now return 404.
+
+**Verified:** typecheck and lint pass; all seven project pages and the projects list load, and labels, credits, and links render in the browser.
+
