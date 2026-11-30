@@ -39,7 +39,7 @@ export function ProjectFilter() {
         </AnimatePresence>
       </motion.div>
       {shown.length === 0 && (
-        <p className="mt-10 rounded-3xl bg-soft p-12 text-center text-slate">No concept projects in this category yet. More coming soon.</p>
+        <p className="mt-10 rounded-3xl bg-soft p-12 text-center text-slate">No projects in this category yet. More coming soon.</p>
       )}
     </LayoutGroup>
   );

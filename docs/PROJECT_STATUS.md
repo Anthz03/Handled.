@@ -24,7 +24,6 @@
 - The Messenger button appears only after `site.socials.messenger` is filled in.
 
 ## Pending (needs the user)
-- Real founder names, bios, skills, background, LinkedIn URLs, and portraits (`web/src/lib/data.ts` → `founders`)
 - Real email, phone, location, hours, social links, and domain (`web/src/lib/site.ts`)
 - Legal review of the Privacy Policy and Terms
 

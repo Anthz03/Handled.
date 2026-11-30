@@ -75,7 +75,7 @@ export default async function ServiceDetail({ params }: Props) {
       {related.length > 0 && (
         <section className="bg-soft py-20">
           <div className="container-x">
-            <Reveal><h2 className="display-lg text-navy">Related concept projects</h2></Reveal>
+            <Reveal><h2 className="display-lg text-navy">Related projects</h2></Reveal>
             <div className="mt-12 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
               {related.map((p) => <ProjectCard key={p.slug} p={p} />)}
             </div>

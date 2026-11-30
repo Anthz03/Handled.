@@ -8,7 +8,7 @@
 - **AI:** optional add-on (e.g. Messenger assistant), only when a business needs it.
 - **Pricing (standardized 2026-11-26, same list used in outreach):** Starter Page ₱8,000, Business Site ₱15,000, add-ons quoted, Care Plan ₱1,000/month (optional). Domain optional, in the client's name, at cost. 30 days of free fixes after launch, then ₱500 per change. 50% down, 50% on launch, 2 revision rounds. ₱8,000 is the floor: a lower budget gets less scope, not a lower price. Set against 2026 freelancer ranges (basic ₱3k–10k, business ₱10k–25k) for a first-time, student-run studio. Edit in `web/src/lib/data.ts` (`packages`).
 - **Sales:** prospects from Google Maps and Facebook (businesses with no website), tracked in one shared sheet; mockups built from 3 reusable templates (food and drinks, appointments, general SME), homepage only.
-- **Portfolio:** concept projects only until a client agrees to be featured.
+- **Portfolio (updated 2026-11-29):** real work from both founders replaces most concept projects. Every project carries a status label (client project, prototype, course project, concept) and team projects credit what we built. Real organizations (Heron Freight, Barangay 43, the partner optical clinic) must agree before launch. The four café sites stay private until their owners agree.
 - **Scope:** keep the Phase 1 site; Phase 2 is a simple contact form (Resend) plus a Messenger button. The 6-step form with uploads, Supabase database, admin dashboard, project management, and blog CMS are deferred. Past-client support uses an off-the-shelf help desk until about 10 Care Plan clients.
 - **Hosting:** Vercel free address for now, no custom domain yet.
 

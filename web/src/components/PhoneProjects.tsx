@@ -42,11 +42,11 @@ export function PhoneProjects({ items }: { items: Project[] }) {
           {/* Left: the heading stays, the project text follows the phone */}
           <div className="self-end lg:self-center">
             <h2 id="work-heading" className="display-lg text-navy">Things we&apos;ve built for practice.</h2>
-            <p className="mt-4 max-w-md text-lg leading-relaxed text-slate">Concept projects, not client work yet. Scroll through them on the phone.</p>
+            <p className="mt-4 max-w-md text-lg leading-relaxed text-slate">Client work, prototypes, and course projects, each labeled. Scroll through them on the phone.</p>
             <div className="mt-8 hidden min-h-48 lg:block" aria-live="polite">
               <AnimatePresence mode="wait">
                 <motion.div key={cur.slug} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.3 }}>
-                  <p className="flex items-center gap-3 text-sm text-slate">{cur.category} <DemoBadge /></p>
+                  <p className="flex items-center gap-3 text-sm text-slate">{cur.category} <DemoBadge kind={cur.kind} /></p>
                   <h3 className="mt-2 text-2xl font-extrabold text-navy">{cur.title}</h3>
                   <p className="mt-2 max-w-md leading-relaxed text-slate">{cur.summary}</p>
                 </motion.div>
