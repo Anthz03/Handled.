@@ -18,7 +18,7 @@ export function PostCover({ p, className = "" }: { p: Post; className?: string }
     <div className={`relative overflow-hidden ${m.bg} ${className}`}>
       <div className="grid-bg absolute inset-0" />
       <svg className="absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-110" aria-hidden="true">{m.shape}</svg>
-      <span className="absolute bottom-4 left-4 rounded-full border-2 border-ink bg-signal px-3 py-1 text-xs font-bold text-ink">{p.category}</span>
+      <span className="index absolute bottom-4 left-4 rounded-full bg-ink/70 px-3 py-1.5 text-paper backdrop-blur">{p.category}</span>
     </div>
   );
 }
@@ -26,10 +26,10 @@ export function PostCover({ p, className = "" }: { p: Post; className?: string }
 export function PostCard({ p }: { p: Post }) {
   return (
     <Link href={`/insights/${p.slug}`} className="group flex h-full flex-col">
-      <div className="pop pop-hover-child overflow-hidden rounded-3xl group-hover:-rotate-1"><PostCover p={p} className="aspect-[16/10]" /></div>
+      <div className="overflow-hidden rounded-2xl"><PostCover p={p} className="aspect-[16/10]" /></div>
       <div className="flex flex-1 flex-col pt-5">
-        <p className="text-sm text-slate">{formatDate(p.date)}, by {postAuthor}</p>
-        <h3 className="mt-2 text-xl font-extrabold leading-snug text-navy decoration-2 underline-offset-4 group-hover:underline">{p.title}</h3>
+        <p className="index text-steel">{formatDate(p.date)} · {postAuthor}</p>
+        <h3 className="mt-3 text-xl font-extrabold leading-snug text-navy decoration-1 underline-offset-[6px] group-hover:underline">{p.title}</h3>
         <p className="mt-2 leading-relaxed text-slate">{p.excerpt}</p>
       </div>
     </Link>

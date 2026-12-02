@@ -156,7 +156,8 @@ export function Mockup({ type }: { type: Project["mock"] }) {
 
 export function MockupPanel({ type, className = "" }: { type: Project["mock"]; className?: string }) {
   return (
-    <div className={`relative flex items-center overflow-hidden bg-navy p-6 md:p-8 on-dark ${className}`}>
+    // Decorative illustration (not a screenshot): hidden from screen readers, the card around it names the project
+    <div aria-hidden="true" className={`relative flex items-center overflow-hidden bg-navy p-6 md:p-8 on-dark ${className}`}>
       <div className="grid-bg absolute inset-0" />
       <div className="relative w-full transition-transform duration-700 ease-out group-hover:-translate-y-1 group-hover:scale-[1.03]">
         <Mockup type={type} />

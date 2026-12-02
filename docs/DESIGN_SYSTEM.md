@@ -49,11 +49,24 @@ The user asked for a more fun, less corporate feel while keeping the 3D laptop a
 - Components: `TapeBand` (scrolling caution tape), `Doodle` (`DoodleArrow`, hand-drawn arrow). Service cards cycle colour and tilt by index (`i` prop), founder cards are taped polaroids (`i` prop), prices are hanging tags, process steps are yellow round badges with tilted cards, the CTA is yellow with a spinning ₱0 sticker, and the footer wordmark is a big yellow "handled." whose letters hop on hover.
 - New animations: `animate-wiggle` (icons on hover), `animate-spin-slow` (sticker), `animate-bob` (hero arrow). All are off under reduced motion.
 
-## Hero laptop
-MacBook-style, built in code (`components/Macbook.tsx`); dimensions and part colours are constants at the top of that file. The screen shows a browser toolbar and, under it, `lib/sampleSite.ts`: a canvas painting of a made-up matcha café site ("leaf & whisk") with its own palette (cream, tea greens, wood) and the Fraunces serif. Edit that file to change what's on the screen. The Fraunces font is for this sample only, not for Handled's own pages.
+## Devices (CSS 3D)
+The two devices share one build: an aluminium rim, a black bezel, stacked frame layers for thickness, and a glass screen. All are plain DOM with CSS 3D transforms (no WebGL).
+- **Phone** (`PhoneProjects.tsx`): the projects wheel.
+- **Laptop** (`LaptopScene.tsx`, in `LaptopHero.tsx`): a MacBook-style laptop built to the original model's measurements (312 × 221 mm base, 4 px per mm): aluminium base and lid with real thickness, black glass bezel with a notch, keyboard well with speaker grilles, wide trackpad, hinge bar, and the "h." mark on the lid. The hero story uses the original poses: closed and tilted away under the headline, the lid opens to 105° with the laptop about filling the view's width (not full screen), the sample site scrolls, then it closes into a slim slab at the same spot. A "Skip the intro" link jumps to the end.
+
+## Sample site
+The hero laptop's screen shows pre-made images in `public/sample/`. To change them, edit `lib/sampleSite.ts`, run `npm run dev`, open `/dev/sample-site` and press Export (development only; the page returns 404 in production). The painter draws a browser toolbar and, under it, `lib/sampleSite.ts`: a canvas painting of a made-up matcha café site ("leaf & whisk") with its own palette (cream, tea greens, wood) and the Fraunces serif. Edit that file to change what's on the screen. The Fraunces font is for this sample only, not for Handled's own pages.
 
 ## Conventions
 - Every concept project shows the **Concept project** badge (accent tint).
 - Eyebrow label above each section heading.
 - Final CTA block (navy, rounded) near the end of most pages.
 - Animations are subtle (fade-up, slow float) and turn off with `prefers-reduced-motion`.
+
+## Text color and labels
+- Secondary text (`steel` / `slate`) is #5F676B: 5.1:1 on the page ground (it was #6C7478, 4.2:1, under the 4.5:1 minimum).
+- Menu labels match the page names (Services, Projects, Pricing, Insights, Contact, Process).
+- Every button that starts a project says **Get my free preview**.
+
+## Menu
+Diagonal full screen (`SiteShell.tsx`): the dark menu comes in over the page. A diagonal edge (sloping down to the right, 8°) sweeps from the top of the screen to the bottom, uncovering the menu above it; the menu's content stays level and drifts down slightly into place. Underneath, the page is pushed: it turns clockwise in place, zooming just enough that it always covers the whole screen. Five big links stagger in, with a preview on the left that changes with the hovered link; small links for Home, About, Insights and Process; a footer row with the location and the free-preview button. Closing sweeps the edge back up. Under reduced motion the menu fades in.

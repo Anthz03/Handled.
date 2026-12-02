@@ -27,7 +27,11 @@ STARTUP/
 ## Key components
 | Component | Purpose |
 |---|---|
-| `Navbar` (client) | Sticky header, active link, mobile menu (`xl` breakpoint) |
+| `SiteShell` (client) | Site navigation. Anchored Menu button (top right) and the diagonal full-screen menu; the page is transformed in place (not re-scrolled), made inert, and scroll is locked while it is open. Wraps `main` and the footer |
+| `PhoneHero` (client) | Pinned dark homepage hero; drives the phone's scroll story, the side labels, and the glide into the next section |
+| `PhoneScene` (client, lazy) | The CSS 3D phone and the phone-width sample site on its screen |
+| `IndexList` (client) | Big numbered rows with hairlines and a cursor-following preview (homepage Services and Work) |
+| `Statement` (client) | Sentence that lights up word by word on scroll |
 | `Footer` | Logo, nav, services, socials, legal links |
 | `Section.tsx` | `Eyebrow`, `SectionHeading`, `PageHeader` |
 | `Button` | Link button: primary, secondary, ghost, light |
@@ -39,7 +43,6 @@ STARTUP/
 | `PostCard`, `PostCover` | Article cards and generated covers |
 | `ContactForm` (client) | Contact and free-preview form; posts to `/api/contact`, shows a direct-contact fallback if sending is unavailable |
 | `MessengerButton` | Messenger link; renders nothing until `site.socials.messenger` is set |
-| `HeroVisual` (client) | Animated hero composition |
 
 ## Rendering
 All pages are static (SSG) except `/start-project`, which reads `?service=` to pre-fill the message, and the `/api/contact` route.

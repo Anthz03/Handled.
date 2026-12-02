@@ -154,3 +154,100 @@
 
 **Verified:** typecheck and lint pass; all seven project pages and the projects list load, and labels, credits, and links render in the browser.
 
+## 2026-12-02: iPad menu replaces the menu bar
+**Done**
+- Removed the top menu bar (`Navbar.tsx` deleted). Navigation is now one anchored Menu button at the top right (`SiteShell.tsx`), with an icon and label that switch to Close.
+- Opening the menu zooms the live page out until it is the screen of an iPad (metal rim, bezel, front camera, thickness layers, top button, same build as the projects phone), then the iPad swings out diagonally and the menu fades in on its screen. Landscape iPad (1.43:1) on wide windows, portrait (0.72:1) on tall ones.
+- The page is scaled and clipped in place, never re-scrolled, so sticky and scroll-driven sections stay where they were. While open the page is inert and scroll is locked; Escape, the Close button, or clicking the background closes it. Choosing a link loads the new page at its top behind the menu, then zooms back in.
+- Behind the iPad: a dark gray wire grid (`WireGrid.tsx`) whose points are pulled toward the cursor like gravity. Under reduced motion there is no zoom or warp.
+- `html { scrollbar-gutter: stable; }` in `globals.css`: Lenis hides the scrollbar when stopped, which made the page reflow 15px wider and misalign with the iPad screen.
+
+**Verified:** typecheck and lint pass. In the browser at 1024x768 and 375x812: open, cursor warp, menu link navigation, and Escape close all work, and the page returns to the same scroll position.
+
+## 2026-12-02: CSS iPad hero, laptop menu, three.js removed
+**Why:** the three.js laptop glitched. All three devices are now CSS 3D, built the same way as the projects phone.
+
+**Done**
+- Deleted `Macbook.tsx`, `LaptopScene.tsx`, and `public/models/laptop.glb`; uninstalled `three`, `@react-three/fiber`, `@react-three/drei`, and `@types/three` (56 packages). Removed the unused `drawLidLogo` from `lib/sampleSite.ts`.
+- `MacbookHero.tsx` renamed to `IpadHero.tsx`; same pinned timeline and glide. New `IpadScene.tsx` (lazy loaded): the iPad lies asleep in portrait under the headline, wakes to a lock screen, rises and turns into landscape (the lock screen unlocks to the sample site), the site scrolls, then it sleeps and lies back down where the next section picks it up. The sample site and browser bar canvases are placed on the screen directly.
+- The menu device is now a laptop (`SiteShell.tsx`): 16:10 lid with rim, bezel, camera, and thickness layers, plus a keyboard deck (keys and trackpad) hinged at the lid's bottom edge. It is edge-on while the page zooms out and shows once the laptop tilts; seen from slightly above. The menu screen has a desktop menu bar; on phones the links sit in three columns with a compact free-preview bar.
+
+**Verified:** typecheck and lint pass. In the browser at 1024x768: the hero story from start to the glide, and the menu open with cursor warp. At 375x812: the menu.
+
+## 2026-12-02: Review fixes (UI/UX and taste review)
+**Done**
+- Phone menu: the laptop is wider (96% of the width) and flatter on phones, the in-screen menu bar is left out, and links are at least 44px tall (measured 104x47px at 375px wide).
+- Hero on phones: the iPad stays in portrait and shows a new phone-width layout of the sample site (`drawSampleSiteMobile` in `lib/sampleSite.ts`).
+- The sample site is now pre-made WebP images in `public/sample/` (about 240 KB each layout), made by the development-only `/dev/sample-site` page and its `save` route, instead of being painted in the browser on every visit. The Fraunces font now loads only on that development page.
+- "Skip the intro" link under the hero button jumps to the end of the scroll story.
+- Secondary text color darkened to #5F676B (5.08:1 measured on the hero subtitle; was 4.2:1).
+- The placeholder email and phone are never shown: `hasEmail` and `hasPhone` in `site.ts` hide them in the footer, menu, and contact page; the team, terms, and privacy pages and the form fallback point to the contact page or Messenger instead.
+- Menu labels match the page names; "Our Process" is "Process" in the menu.
+- One label for starting a project: "Get my free preview" (was also "Build Something Similar", "Request this service", "Start a project").
+- The menu's wire grid only redraws while it is moving.
+- Project illustrations are hidden from screen readers (decorative; the card names the project).
+- Not changed: keyboard focus already has a global outline in `globals.css`, so the review's focus finding was a false alarm.
+
+**Verified:** typecheck and lint pass. In the browser at 1024x768: hero story with the images, skip link (lands at the end of the story), contact and terms pages without placeholders, text color. At 375x812: portrait hero with the phone layout, menu link sizes.
+
+## 2026-12-02: Laptop hero back, diagonal full-screen menu
+**Done**
+- Removed the iPad (`IpadScene.tsx`) and its phone-width sample layout and images. `IpadHero.tsx` is now `LaptopHero.tsx` with the original open, scroll, close story.
+- New `LaptopScene.tsx`: a CSS 3D laptop (no WebGL) with a lid that hinges shut onto the keyboard deck, rim, bezel, thickness layers, and the "h." mark on the lid. Shows the pre-made sample site images.
+- Removed the zoom-out menu and the wire grid (`WireGrid.tsx`). `SiteShell.tsx` is now a diagonal full-screen menu, after a reference the founders chose: the site moves down off the screen while the dark panel comes in from the top as one sheet, tilting mid-swing; big staggered links with a hover preview (projects, services, pricing, team photos, contact); small links; footer row with the free-preview button. Dialog semantics, Escape closes, focus moves to the first link, page inert and scroll locked while open.
+
+**Verified:** typecheck and lint pass. In the browser at 1024x768: the hero from closed to open to resting (the lid mark reads upright), and the menu open, hover preview and close. At 375x812: the menu (main links 50px tall, small links and buttons 44px) and the hero laptop.
+
+## 2026-12-02: Laptop rebuilt to the original model, menu motion matched to the reference
+**Done**
+- `LaptopScene.tsx` rebuilt from the measurements in the old three.js model (`Macbook.tsx` on `main`): base and lid sizes and thickness, display and notch, the 14.5-unit keyboard with inverted-T arrows, speaker grilles, trackpad, hinge bar, contact shadow, lid mark.
+- Restored the original scroll poses and camera: start closed at rx 54° / ry -37° under the headline, open at 105° seen from about 11° above with the whole laptop about fitting the view, rest as a slim slab at 80% down, all anchored at the base's centre; perspective matches the old 28° lens.
+- Menu motion re-matched to the reference (#7): the panel no longer tilts; it waits flat under the site. The site turns clockwise about the screen's top-left corner while dropping off the screen and never straightens; the menu content (not its header row) drifts down 18% of the screen into place. The turn is gentler on tall screens.
+
+**Verified:** typecheck and lint pass. In the browser at 1024x768: the laptop at start, open (keyboard and trackpad zoomed in), closing and resting; the menu mid-swing and settled, and closing. At 375x812: the hero laptop and the menu.
+
+## 2026-12-02: Menu card keeps its sides on the screen
+**Done**
+- The site now moves as one card clipped to what was on screen (so opening the menu partway down a page no longer slides the content above it into view).
+- The card turns about its centre (up to 8°) and zooms by cos θ + (H/W)·sin θ, the least that keeps its rotated sides covering the screen's edges, so the menu shows only above the sloping top edge, as in the reference. It drops far enough that its highest corner has left the screen at the end.
+
+**Verified:** typecheck and lint pass. In the browser, frames set by hand at 30% and 55% (1024x768) and 40% (375x812): sides stay on the screen's edges, only the top edge slopes; opening partway down the About page shows that part of the page, not the content above it; Escape closes and the page is restored (no clip left).
+
+## 2026-12-02: Menu card corners stay off screen
+**Why:** the earlier zoom only covered the screen while the card was centred; as it dropped, its top-left corner swung inside the left edge and showed a gap.
+
+**Done**
+- Zoom is now 1 / (cos θ - (H/W) sin θ), which keeps all four of the card's corners outside the screen's left and right edges at every point of the drop. The turn is scaled by min(1, 1.3 W/H) so tall phone screens don't need a large zoom.
+
+**Verified:** computed the card's corners at 21 points through the drop for 1009x768, 1440x900, 375x812 and 390x844: the left edge never goes right of 0 and the right edge never left of the screen width. Frames set by hand at 40% and 75% (1024x768) show no gap at the sides.
+
+## 2026-12-02: Menu comes in front of the page
+**Why:** the founders want the menu to cover the page rather than the page sliding away to reveal it. In the reference the menu's content stays level while the seam slopes, so the menu is uncovered by a sloped edge rather than tilted.
+
+**Done**
+- The menu panel is now in front (page z-index 50, panel 60). A `clip-path` polygon on the panel gives it a bottom edge sloping down to the right (tan 8° × width) that sweeps from above the screen to below it.
+- The page underneath is pushed: it turns clockwise (up to 8°, less on tall screens), zooms by 1 / (cos θ - (H/W) sin θ) so it always fills the screen, and drifts down only as far as that zoom allows, so no gap ever shows. It is still clipped to what was on screen.
+
+**Verified:** typecheck and lint pass. Frames set by hand at 35% and 65% (1024x768) and 50% (375x812): the menu covers the page from the top with a sloped edge, its content level; the page underneath turns and fills the screen. Escape closes.
+
+## 2026-12-02: No gap at the top of the turned page
+**Why:** on pages with a dark top (e.g. Start a Project), a thin light wedge showed above the turned page's top edge. A clockwise turn puts the top-right corner lower than the top-left; the downward drift only kept the top-left corner off screen, and the wrapper's light background showed in the gap.
+
+**Done**
+- The page underneath no longer drifts down. It turns in place with zoom max(cos θ + (H/W) sin θ, cos θ + (W/H) sin θ), which keeps all four of the screen's corners inside the turned page.
+- Removed the light background the wrapper got while the menu was open (no longer needed with the menu in front).
+
+**Verified:** computed at 21 points through the turn for 1009x768, 1440x900, 1920x1080, 375x812 and 390x844: every screen corner stays inside the page. In the browser on Start a Project at 15% and 50%: no wedge at the top.
+
+## 2026-12-02: Sleek editorial redesign, phone hero
+**Why:** the founders asked for the whole site to share the menu's sleekness. References: Awwwards Site of the Day (Casa Momo) and the five latest winners; Prägen Hätlen chosen as the main reference (dark, product-first, numbered labels), Casa Momo for the word-by-word statement. The founders chose a phone over the laptop for the hero.
+
+**Done**
+- Design system (`globals.css`): sticker shadows and tilts replaced by hairline borders; calm easing (no overshoot); `.index` mono labels and `.hairline`; sharper type scale (`display-row` added). Removed wiggle/bob/spin animations and caution tape.
+- Shared components rewritten: `Button` (pills with turning arrow), `Section` (`Index`, labelled `SectionHeading`, dark `PageHeader`), `ServiceCard`, `FounderCard` (greyscale portraits), `PostCard`, `DemoBadge`, `CTA`, `ProcessTimeline`, `Footer`. Fixed "Handled." wordmark top-left (difference blend).
+- Homepage rebuilt: dark `PhoneHero` with `PhoneScene` and side labels; word-by-word `Statement`; numbered sections (How it works, Services and Work as `IndexList` rows with cursor previews, Pricing, Team, Insights); dark CTA.
+- Pricing, About, project and service detail, contact, process, start-project, team and article pages restyled to match.
+- Removed: laptop scene, iPad-era leftovers, `PhoneProjects`, `Sticker`, `TapeBand`, `Doodle`, `Marquee`, `HeroVisual`, the desktop sample-site painter and images. The phone-width sample site is back.
+
+**Verified:** typecheck and lint pass. Browser at 1024x768: homepage top to footer, hover previews, project/service detail, pricing. At 375x812: hero phone and service rows. Not run: production build.
+
