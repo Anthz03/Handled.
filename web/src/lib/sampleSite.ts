@@ -4,7 +4,6 @@
 // The footer says it's a sample made by Handled: it is a demo, not a real business.
 
 export const SITE_W = 1600;
-const PAGE_MAX_H = 3400; // the draft canvas height; the page is trimmed to its real height after drawing
 
 const SERIF = '"Fraunces Variable", "Fraunces", Georgia, serif';
 const SANS = '"Instrument Sans Variable", "Instrument Sans", system-ui, sans-serif';
@@ -45,244 +44,207 @@ export async function loadSiteFonts() {
   }
 }
 
-export function drawSampleSite(maxTextureSize: number): HTMLCanvasElement {
-  const W = SITE_W;
-  // Sharp enough for the open laptop filling the view, and within the GPU's texture size limit
-  const scale = Math.min(1.25, maxTextureSize / PAGE_MAX_H, maxTextureSize / W);
+// The café site laid out for a phone-sized screen (600 CSS px wide): one column, a 2×2 product grid.
+// Shown on the hero phone.
+export const SITE_W_MOBILE = 600;
+
+export function drawSampleSiteMobile(scale = 2): HTMLCanvasElement {
+  const W = SITE_W_MOBILE;
+  const MAX_H = 4200;
   const draft = document.createElement("canvas");
   draft.width = Math.floor(W * scale);
-  draft.height = Math.floor(PAGE_MAX_H * scale);
+  draft.height = Math.floor(MAX_H * scale);
   const ctx = draft.getContext("2d") as Ctx;
   ctx.scale(scale, scale);
   const d = painter(ctx);
+  const PAD = 28;
 
   ctx.fillStyle = K.cream;
-  ctx.fillRect(0, 0, W, PAGE_MAX_H);
-  const PAD = 72;
+  ctx.fillRect(0, 0, W, MAX_H);
 
   // ── Announcement bar
   ctx.fillStyle = K.green;
-  ctx.fillRect(0, 0, W, 46);
-  d.font(500, 16, SANS);
-  d.text("New this week: Strawberry Matcha Cloud. Order ahead and skip the line.", W / 2, 29, K.milk, "center");
+  ctx.fillRect(0, 0, W, 38);
+  d.font(500, 14, SANS);
+  d.text("New: Strawberry Matcha Cloud. Order ahead.", W / 2, 24, K.milk, "center");
 
-  // ── Navigation
-  let y = 46;
-  const navH = 96;
-  d.leaf(PAD + 14, y + navH / 2, 15, K.matcha);
-  d.font(600, 32, SERIF, true);
-  d.text("leaf & whisk", PAD + 38, y + navH / 2 + 10, K.green);
-  d.font(500, 18, SANS);
-  let nx = 640;
-  for (const link of ["Menu", "Our matcha", "Visit us", "About"]) {
-    d.text(link, nx, y + navH / 2 + 6, K.ink);
-    nx += ctx.measureText(link).width + 44;
+  // ── Navigation: logo, bag, menu button
+  let y = 38;
+  const navH = 72;
+  d.leaf(PAD + 11, y + navH / 2, 12, K.matcha);
+  d.font(600, 26, SERIF, true);
+  d.text("leaf & whisk", PAD + 30, y + navH / 2 + 8, K.green);
+  d.bag(W - PAD - 64, y + navH / 2, K.ink);
+  ctx.strokeStyle = K.ink;
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  for (const dy of [-7, 0, 7]) {
+    ctx.moveTo(W - PAD - 22, y + navH / 2 + dy);
+    ctx.lineTo(W - PAD, y + navH / 2 + dy);
   }
-  d.font(600, 17, SANS);
-  const ord = "Order for pickup";
-  const ow = ctx.measureText(ord).width + 52;
-  d.rect(W - PAD - ow, y + navH / 2 - 25, ow, 50, 25, K.green);
-  d.text(ord, W - PAD - ow / 2, y + navH / 2 + 6, K.milk, "center");
-  d.bag(W - PAD - ow - 46, y + navH / 2, K.ink);
+  ctx.stroke();
   ctx.fillStyle = K.line;
   ctx.fillRect(0, y + navH - 1, W, 1);
-  y += navH;
+  y += navH + 36;
 
-  // ── Hero: copy left, a table scene right
-  const heroImg = { x: 820, y: y + 44, w: W - PAD - 820, h: 640 };
-  const leftW = 680;
-  d.font(500, 88, SERIF);
-  if ("letterSpacing" in ctx) ctx.letterSpacing = "-2px";
-  const head = d.wrap("Stone-ground matcha, whisked to order.", leftW);
-  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-  d.font(400, 21, SANS);
-  const sub = d.wrap("Ceremonial-grade matcha from Uji, Kyoto, whisked by hand and poured over fresh milk. Pastries baked every morning.", 560);
-  const blockH = 40 + 30 + head.length * 88 + 26 + sub.length * 32 + 40 + 60 + 44 + 24;
-  let ly = heroImg.y + (heroImg.h - blockH) / 2;
-  // location pill
-  d.font(600, 15, SANS);
+  // ── Hero: copy, then the table scene
+  d.font(600, 14, SANS);
   const pill = "Matcha bar in Quezon City";
-  const pw = ctx.measureText(pill).width + 50;
-  d.rect(PAD, ly, pw, 36, 18, K.matchaPale);
-  d.circle(PAD + 20, ly + 18, 5, K.matcha);
-  d.text(pill, PAD + 34, ly + 23, K.green);
-  ly += 36 + 34;
-  d.font(500, 88, SERIF);
-  if ("letterSpacing" in ctx) ctx.letterSpacing = "-2px";
-  head.forEach((l) => {
-    ly += 84;
-    d.text(l, PAD - 4, ly, K.ink);
-  });
+  const pw = ctx.measureText(pill).width + 44;
+  d.rect(PAD, y, pw, 32, 16, K.matchaPale);
+  d.circle(PAD + 18, y + 16, 4.5, K.matcha);
+  d.text(pill, PAD + 30, y + 21, K.green);
+  y += 32 + 16;
+  d.font(500, 56, SERIF);
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "-1.5px";
+  for (const l of d.wrap("Stone-ground matcha, whisked to order.", W - 2 * PAD)) {
+    y += 56;
+    d.text(l, PAD - 2, y, K.ink);
+  }
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-  ly += 30;
-  d.font(400, 21, SANS);
-  sub.forEach((l) => {
-    ly += 32;
-    d.text(l, PAD, ly, K.muted);
-  });
-  ly += 40;
-  d.font(600, 18, SANS);
+  y += 18;
+  d.font(400, 18, SANS);
+  for (const l of d.wrap("Ceremonial-grade matcha from Uji, Kyoto, whisked by hand and poured over fresh milk. Pastries baked every morning.", W - 2 * PAD)) {
+    y += 28;
+    d.text(l, PAD, y, K.muted);
+  }
+  y += 28;
+  d.font(600, 16, SANS);
   const b1 = "Order for pickup";
-  const b1w = ctx.measureText(b1).width + 64;
-  d.rect(PAD, ly, b1w, 60, 30, K.green);
-  d.text(b1, PAD + b1w / 2, ly + 37, K.milk, "center");
+  const b1w = ctx.measureText(b1).width + 48;
+  d.rect(PAD, y, b1w, 52, 26, K.green);
+  d.text(b1, PAD + b1w / 2, y + 32, K.milk, "center");
   const b2 = "View the menu";
-  const b2w = ctx.measureText(b2).width + 64;
+  const b2w = ctx.measureText(b2).width + 48;
   ctx.lineWidth = 1.5;
   ctx.strokeStyle = K.ink;
   ctx.beginPath();
-  ctx.roundRect(PAD + b1w + 14, ly + 0.75, b2w, 58.5, 30);
+  ctx.roundRect(PAD + b1w + 12, y + 0.75, b2w, 50.5, 26);
   ctx.stroke();
-  d.text(b2, PAD + b1w + 14 + b2w / 2, ly + 37, K.ink, "center");
-  ly += 60 + 44;
-  d.font(500, 16, SANS);
-  let ix = PAD;
-  for (const [icon, label] of [["clock", "Open daily, 8am to 9pm"], ["leaf", "Oat and soy milk"], ["wifi", "Free Wi-Fi"]] as const) {
-    d.icon(icon, ix + 9, ly, K.green);
-    d.text(label, ix + 26, ly + 6, K.muted);
-    ix += ctx.measureText(label).width + 62;
-  }
-  d.scene(heroImg.x, heroImg.y, heroImg.w, heroImg.h);
-  y = heroImg.y + heroImg.h + 96;
+  d.text(b2, PAD + b1w + 12 + b2w / 2, y + 32, K.ink, "center");
+  y += 52 + 32;
+  d.scene(PAD, y, W - 2 * PAD, 420);
+  y += 420 + 64;
 
-  // ── Bestsellers
-  d.font(500, 54, SERIF);
-  d.text("Our bestsellers", PAD, y + 46, K.ink);
-  d.font(600, 18, SANS);
-  d.text("See the full menu  →", W - PAD, y + 40, K.green, "right");
-  y += 92;
+  // ── Bestsellers: 2 × 2
+  d.font(500, 38, SERIF);
+  d.text("Our bestsellers", PAD, y + 34, K.ink);
+  y += 64;
   const items = [
-    { name: "Iced Matcha Latte", desc: "Ceremonial matcha over fresh milk and ice.", price: "₱165", bg: "#e4ebd3", tag: "Bestseller", kind: "latte" },
-    { name: "Strawberry Matcha Cloud", desc: "Strawberry purée, milk, matcha cold foam.", price: "₱195", bg: "#f5dfe3", tag: "New", kind: "strawberry" },
-    { name: "Hojicha Latte", desc: "Roasted green tea. Nutty, cozy, low caffeine.", price: "₱160", bg: "#efe2d3", tag: "", kind: "hojicha" },
-    { name: "Matcha Basque Cheesecake", desc: "Burnt top, creamy matcha middle.", price: "₱185", bg: "#e9e5d2", tag: "", kind: "cake" },
+    { name: "Iced Matcha Latte", price: "₱165", bg: "#e4ebd3", tag: "Bestseller", kind: "latte" },
+    { name: "Strawberry Cloud", price: "₱195", bg: "#f5dfe3", tag: "New", kind: "strawberry" },
+    { name: "Hojicha Latte", price: "₱160", bg: "#efe2d3", tag: "", kind: "hojicha" },
+    { name: "Basque Cheesecake", price: "₱185", bg: "#e9e5d2", tag: "", kind: "cake" },
   ] as const;
-  const gap = 24;
-  const cw = (W - 2 * PAD - 3 * gap) / 4;
-  const imgH = 360;
+  const gap = 16;
+  const cw = (W - 2 * PAD - gap) / 2;
+  const imgH = 250;
+  const cardH = imgH + 104;
   items.forEach((it, i) => {
-    const cx = PAD + i * (cw + gap);
-    d.rect(cx, y, cw, imgH + 150, 22, K.card);
+    const cx = PAD + (i % 2) * (cw + gap);
+    const cy = y + Math.floor(i / 2) * (cardH + gap);
+    d.rect(cx, cy, cw, cardH, 18, K.card);
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(cx, y, cw, imgH, [22, 22, 0, 0]);
+    ctx.roundRect(cx, cy, cw, imgH, [18, 18, 0, 0]);
     ctx.clip();
-    d.backdrop(cx, y, cw, imgH, it.bg);
-    if (it.kind === "cake") d.cake(cx + cw / 2, y + imgH * 0.72, cw * 0.62);
-    else d.glass(cx + cw / 2, y + imgH * 0.86, cw * 0.36, imgH * 0.62, it.kind);
+    d.backdrop(cx, cy, cw, imgH, it.bg);
+    if (it.kind === "cake") d.cake(cx + cw / 2, cy + imgH * 0.72, cw * 0.62);
+    else d.glass(cx + cw / 2, cy + imgH * 0.86, cw * 0.36, imgH * 0.62, it.kind);
     ctx.restore();
     if (it.tag) {
-      d.font(600, 14, SANS);
-      const tw = ctx.measureText(it.tag).width + 26;
-      d.rect(cx + 16, y + 16, tw, 30, 15, it.tag === "New" ? K.pink : K.card);
-      d.text(it.tag, cx + 16 + tw / 2, y + 36, K.ink, "center");
+      d.font(600, 12, SANS);
+      const tw = ctx.measureText(it.tag).width + 22;
+      d.rect(cx + 12, cy + 12, tw, 26, 13, it.tag === "New" ? K.pink : K.card);
+      d.text(it.tag, cx + 12 + tw / 2, cy + 30, K.ink, "center");
     }
-    d.font(500, 25, SERIF);
-    d.text(it.name, cx + 22, y + imgH + 44, K.ink);
-    d.font(400, 16, SANS);
-    d.text(it.desc, cx + 22, y + imgH + 74, K.muted);
-    d.font(600, 21, SANS);
-    d.text(it.price, cx + 22, y + imgH + 122, K.ink);
-    d.circle(cx + cw - 42, y + imgH + 114, 20, K.green);
+    d.font(500, 21, SERIF);
+    d.text(it.name, cx + 16, cy + imgH + 38, K.ink);
+    d.font(600, 18, SANS);
+    d.text(it.price, cx + 16, cy + imgH + 80, K.ink);
+    d.circle(cx + cw - 34, cy + imgH + 74, 17, K.green);
     ctx.strokeStyle = K.milk;
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(cx + cw - 50, y + imgH + 114);
-    ctx.lineTo(cx + cw - 34, y + imgH + 114);
-    ctx.moveTo(cx + cw - 42, y + imgH + 106);
-    ctx.lineTo(cx + cw - 42, y + imgH + 122);
+    ctx.moveTo(cx + cw - 41, cy + imgH + 74);
+    ctx.lineTo(cx + cw - 27, cy + imgH + 74);
+    ctx.moveTo(cx + cw - 34, cy + imgH + 67);
+    ctx.lineTo(cx + cw - 34, cy + imgH + 81);
     ctx.stroke();
   });
-  y += imgH + 150 + 104;
+  y += 2 * cardH + gap + 72;
 
   // ── Our matcha (dark green band)
-  const storyH = 660;
-  ctx.fillStyle = K.green;
-  ctx.fillRect(0, y, W, storyH);
-  const sq = storyH - 160;
-  d.topView(PAD, y + 80, sq, sq);
-  const tx = PAD + sq + 90;
-  let ty = y + 140;
-  d.font(600, 15, SANS);
+  const bandTop = y;
+  const sq = W - 2 * PAD;
+  let ty = y + 56;
+  d.font(600, 13, SANS);
   if ("letterSpacing" in ctx) ctx.letterSpacing = "2px";
-  d.text("OUR MATCHA", tx, ty, K.matchaLight);
+  const label = "OUR MATCHA";
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-  d.font(500, 58, SERIF);
-  for (const l of ["From Uji, Kyoto,", "to your cup."]) {
-    ty += 66;
-    d.text(l, tx, ty, K.milk);
-  }
-  ty += 26;
-  d.font(400, 20, SANS);
-  for (const l of d.wrap("We buy ceremonial-grade matcha straight from a family farm in Uji, stone-ground in small batches. Every cup is whisked by hand when you order it.", 600)) {
-    ty += 32;
-    d.text(l, tx, ty, "rgba(251,248,241,0.78)");
-  }
-  ty += 36;
-  for (const f of ["Ceremonial grade, stone-ground", "Whisked by hand, every cup", "Fresh, oat or soy milk"]) {
+  d.font(500, 40, SERIF);
+  const lines = ["From Uji, Kyoto,", "to your cup."];
+  d.font(400, 18, SANS);
+  const body = d.wrap("We buy ceremonial-grade matcha straight from a family farm in Uji, stone-ground in small batches. Every cup is whisked by hand when you order it.", W - 2 * PAD);
+  const bandH = 56 + 2 * 46 + 22 + body.length * 28 + 40 + sq * 0.62 + 56;
+  ctx.fillStyle = K.green;
+  ctx.fillRect(0, bandTop, W, bandH);
+  d.font(600, 13, SANS);
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "2px";
+  d.text(label, PAD, ty, K.matchaLight);
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+  d.font(500, 40, SERIF);
+  for (const l of lines) {
     ty += 46;
-    d.circle(tx + 14, ty - 7, 14, "rgba(183,208,127,0.18)");
-    ctx.strokeStyle = K.matchaLight;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(tx + 8, ty - 7);
-    ctx.lineTo(tx + 12.5, ty - 2.5);
-    ctx.lineTo(tx + 20, ty - 12);
-    ctx.stroke();
-    d.font(500, 19, SANS);
-    d.text(f, tx + 42, ty, K.milk);
+    d.text(l, PAD, ty, K.milk);
   }
-  y += storyH + 100;
+  ty += 22;
+  d.font(400, 18, SANS);
+  for (const l of body) {
+    ty += 28;
+    d.text(l, PAD, ty, "rgba(251,248,241,0.78)");
+  }
+  ty += 40;
+  d.topView(PAD, ty, sq, sq * 0.62);
+  y = bandTop + bandH + 64;
 
   // ── Visit
-  d.font(500, 54, SERIF);
-  d.text("Come say hi.", PAD, y + 50, K.ink);
-  d.font(400, 20, SANS);
-  d.text("Ground floor, 24 Sample Street, Quezon City", PAD, y + 104, K.muted);
-  d.text("Five minutes' walk from the LRT.", PAD, y + 136, K.muted);
-  let hy = y + 196;
+  d.font(500, 38, SERIF);
+  d.text("Come say hi.", PAD, y + 36, K.ink);
+  d.font(400, 17, SANS);
+  d.text("Ground floor, 24 Sample Street, Quezon City", PAD, y + 80, K.muted);
+  d.text("Five minutes' walk from the LRT.", PAD, y + 108, K.muted);
+  let hy = y + 160;
   for (const [day, time] of [["Monday to Friday", "8am to 9pm"], ["Saturday and Sunday", "9am to 10pm"]]) {
-    d.font(500, 19, SANS);
+    d.font(500, 17, SANS);
     d.text(day, PAD, hy, K.ink);
-    d.text(time, PAD + 480, hy, K.ink, "right");
+    d.text(time, W - PAD, hy, K.ink, "right");
     ctx.fillStyle = K.line;
-    ctx.fillRect(PAD, hy + 18, 480, 1);
-    hy += 50;
+    ctx.fillRect(PAD, hy + 16, W - 2 * PAD, 1);
+    hy += 46;
   }
-  hy += 20;
-  d.font(600, 17, SANS);
+  hy += 14;
+  d.font(600, 16, SANS);
   const g1 = "Get directions";
-  const g1w = ctx.measureText(g1).width + 56;
-  d.rect(PAD, hy, g1w, 54, 27, K.green);
-  d.text(g1, PAD + g1w / 2, hy + 33, K.milk, "center");
-  const g2 = "Message us";
-  const g2w = ctx.measureText(g2).width + 56;
-  ctx.strokeStyle = K.ink;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.roundRect(PAD + g1w + 12, hy + 0.75, g2w, 52.5, 27);
-  ctx.stroke();
-  d.text(g2, PAD + g1w + 12 + g2w / 2, hy + 33, K.ink, "center");
-  d.map(700, y, W - PAD - 700, 400);
-  y += 400 + 100;
+  const g1w = ctx.measureText(g1).width + 48;
+  d.rect(PAD, hy, g1w, 50, 25, K.green);
+  d.text(g1, PAD + g1w / 2, hy + 31, K.milk, "center");
+  hy += 50 + 32;
+  d.map(PAD, hy, W - 2 * PAD, 300);
+  y = hy + 300 + 64;
 
   // ── Footer
-  const footH = 170;
+  const footH = 150;
   ctx.fillStyle = K.greenDeep;
   ctx.fillRect(0, y, W, footH);
-  d.leaf(PAD + 12, y + 62, 13, K.matchaLight);
-  d.font(600, 28, SERIF, true);
-  d.text("leaf & whisk", PAD + 34, y + 71, K.milk);
-  d.font(400, 16, SANS);
-  d.text("Matcha, hojicha and pastries in Quezon City.", PAD, y + 112, "rgba(251,248,241,0.65)");
-  let fx = W - PAD;
-  for (const l of ["Instagram", "Facebook", "Menu", "Visit"].reverse()) {
-    d.font(500, 17, SANS);
-    d.text(l, fx, y + 70, K.milk, "right");
-    fx -= ctx.measureText(l).width + 36;
-  }
+  d.leaf(PAD + 10, y + 50, 11, K.matchaLight);
+  d.font(600, 24, SERIF, true);
+  d.text("leaf & whisk", PAD + 28, y + 58, K.milk);
   d.font(400, 14, SANS);
-  d.text("© 2026 leaf & whisk. A sample website made by Handled.", W - PAD, y + 112, "rgba(251,248,241,0.5)", "right");
+  d.text("Matcha, hojicha and pastries in Quezon City.", PAD, y + 92, "rgba(251,248,241,0.65)");
+  d.font(400, 12, SANS);
+  d.text("© 2026 leaf & whisk. A sample website made by Handled.", PAD, y + 122, "rgba(251,248,241,0.5)");
   y += footH;
 
   const out = document.createElement("canvas");
@@ -800,30 +762,10 @@ function painter(ctx: Ctx) {
   return { font, text, rect, circle, wrap, leaf, bag, icon, backdrop, glass, bowl, scene, cake, topView, map };
 }
 
-// The "h." mark on the back of the lid
-export function drawLidLogo(): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.width = c.height = 256;
-  const ctx = c.getContext("2d") as Ctx;
-  ctx.font = `800 170px ${DISPLAY}`;
-  if ("fontStretch" in ctx) ctx.fontStretch = "semi-expanded";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "alphabetic";
-  const w = ctx.measureText("h.").width;
-  const hw = ctx.measureText("h").width;
-  const x = (256 - w) / 2;
-  ctx.fillStyle = "#6c7478";
-  ctx.fillText("h", x, 190);
-  ctx.fillStyle = "#ffb627";
-  ctx.fillText(".", x + hw, 190);
-  return c;
-}
-
 // A browser toolbar across the top of the screen (it stays put while the page scrolls under it). Its height, in page
-// px, is BROWSER_BAR_H; the MacBook notch sits inside it, as it does over a real browser window.
+// px, is BROWSER_BAR_H; on a device it sits at the top of the screen.
 export const BROWSER_BAR_H = 84;
-export function drawBrowserBar(scale = 1.25): HTMLCanvasElement {
-  const W = SITE_W;
+export function drawBrowserBar(scale = 1.25, W = SITE_W): HTMLCanvasElement {
   const H = BROWSER_BAR_H;
   const c = document.createElement("canvas");
   c.width = Math.floor(W * scale);
@@ -860,7 +802,7 @@ export function drawBrowserBar(scale = 1.25): HTMLCanvasElement {
   }
   ctx.globalAlpha = 1;
   // address field
-  const fw = 560;
+  const fw = Math.min(560, W - 360);
   const fx = (W - fw) / 2;
   ctx.fillStyle = "#e2e1dc";
   ctx.beginPath();

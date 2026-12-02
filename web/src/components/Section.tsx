@@ -1,23 +1,34 @@
 import { SplitWords, Reveal } from "./Motion";
 
-export function SectionHeading({ title, body, center, light }: { title: string; body?: string; center?: boolean; light?: boolean }) {
+// Mono index label, as in the menu: [01] SERVICES
+export function Index({ n, label, className = "" }: { n?: string; label: string; className?: string }) {
   return (
-    <Reveal className={`max-w-2xl ${center ? "mx-auto text-center" : ""}`}>
-      <h2 className={`display-lg ${light ? "text-white" : "text-navy"}`}>{title}</h2>
-      {body && <p className={`mt-5 text-lg leading-relaxed ${light ? "text-white/70" : "text-slate"}`}>{body}</p>}
+    <p className={`index ${className}`}>
+      {n && <span className="mr-3 opacity-60">[{n}]</span>}
+      {label}
+    </p>
+  );
+}
+
+export function SectionHeading({ title, body, center, light, n, label }: { title: string; body?: string; center?: boolean; light?: boolean; n?: string; label?: string }) {
+  return (
+    <Reveal className={`max-w-3xl ${center ? "mx-auto text-center" : ""}`}>
+      {label && <Index n={n} label={label} className={`mb-6 ${light ? "text-mist" : "text-steel"}`} />}
+      <h2 className={`display-lg ${light ? "text-paper" : "text-navy"}`}>{title}</h2>
+      {body && <p className={`mt-6 max-w-2xl text-lg leading-relaxed ${light ? "text-mist" : "text-slate"}`}>{body}</p>}
     </Reveal>
   );
 }
 
-export function PageHeader({ title, body }: { title: string; body?: string }) {
+export function PageHeader({ title, body, label }: { title: string; body?: string; label?: string }) {
   return (
-    <section className="relative overflow-hidden bg-navy text-white on-dark">
-      <div className="grid-bg absolute inset-0 [mask-image:radial-gradient(ellipse_at_70%_0%,black,transparent_70%)]" />
-      <div className="container-x relative pb-20 pt-20 md:pb-28 md:pt-28">
-        <h1 className="display-xl max-w-4xl"><SplitWords text={title} /></h1>
+    <section className="relative overflow-hidden bg-ink text-paper on-dark">
+      <div className="container-x relative pb-16 pt-32 md:pb-24 md:pt-40">
+        <Index label={label ?? "Handled."} className="text-mist" />
+        <h1 className="display-xl mt-8 max-w-5xl"><SplitWords text={title} /></h1>
         {body && (
           <Reveal delay={0.35}>
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">{body}</p>
+            <p className="mt-8 max-w-2xl text-lg leading-relaxed text-mist">{body}</p>
           </Reveal>
         )}
       </div>

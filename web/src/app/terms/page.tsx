@@ -1,6 +1,7 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/Section";
-import { site } from "@/lib/site";
+import { hasEmail, site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Terms and Conditions", description: `Terms for using the ${site.name} website.` };
 
@@ -8,7 +9,7 @@ export const metadata: Metadata = { title: "Terms and Conditions", description: 
 export default function Terms() {
   return (
     <>
-      <PageHeader title="Terms and Conditions" body="Draft. Last updated: November 2026." />
+      <PageHeader label="Terms" title="Terms and Conditions" body="Draft. Last updated: November 2026." />
       <section className="container-x max-w-3xl! py-14 prose-body">
         <p>By using this website, you agree to these terms.</p>
         <h2>Website content</h2>
@@ -18,7 +19,7 @@ export default function Terms() {
         <h2>Intellectual property</h2>
         <p>The {site.name} name, logo, and website content belong to {site.name} and may not be reused without permission.</p>
         <h2>Contact</h2>
-        <p>Questions about these terms? Email <a className="text-brand" href={`mailto:${site.email}`}>{site.email}</a>.</p>
+        <p>Questions about these terms? {hasEmail ? <>Email <a className="text-brand" href={`mailto:${site.email}`}>{site.email}</a></> : <>Reach us through our <Link className="text-brand" href="/contact">contact page</Link></>}.</p>
       </section>
     </>
   );

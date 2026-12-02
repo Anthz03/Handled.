@@ -7,7 +7,7 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "@fontsource/ibm-plex-mono/600.css";
 import "./globals.css";
-import { Navbar } from "@/components/Navbar";
+import { SiteShell } from "@/components/SiteShell";
 import { Footer } from "@/components/Footer";
 import { ScrollProgress } from "@/components/Motion";
 import { SmoothScroll } from "@/components/SmoothScroll";
@@ -30,9 +30,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <SmoothScroll />
         <ScrollProgress />
-        <Navbar />
-        <main id="main">{children}</main>
-        <Footer />
+        <SiteShell>
+          <main id="main">{children}</main>
+          <Footer />
+        </SiteShell>
       </body>
     </html>
   );

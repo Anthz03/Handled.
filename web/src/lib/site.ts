@@ -24,10 +24,14 @@ export const site = {
 export const nav = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
-  { label: "What we do", href: "/services" },
-  { label: "Work", href: "/projects" },
+  { label: "Services", href: "/services" },
+  { label: "Projects", href: "/projects" },
   { label: "Team", href: "/team" },
-  { label: "Prices", href: "/pricing" },
-  { label: "Reads", href: "/insights" },
-  { label: "Say hi", href: "/contact" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "Insights", href: "/insights" },
+  { label: "Contact", href: "/contact" },
 ];
+
+// The placeholder email and phone are never shown; each spot falls back to the contact page or Messenger.
+export const hasEmail = !site.email.endsWith("@example.com");
+export const hasPhone = !site.phone.includes("900 000 0000");

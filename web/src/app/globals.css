@@ -1,10 +1,6 @@
-/* Hallmark · checked: 2026-11-26 · genre: playful (inferred: student studio, industrial)
- * floor: fixed 10a, 19, 30a, 34, 48, 54, 63, 64, 67, 12 (hero action on the first screen) · structural (owner-approved): prices on the home page; dropped the "Why choose us" list and the placeholder testimonials
- * structural (owner-approved, 2026-11-26): light hero, casual copy and nav labels, featured projects in a pinned 3D phone
- * waive 29 on the laptop shadow: a cast shadow under the deck, not a glow orb
- * waive 67 on the sticker: a die-cut sticker is printed in capitals; the caps are the material, not a label
- * built: the project · redesign: polish · v2.0.0 */
-/* Hallmark · dropped #sticker-ring · the sticker now repeats on a page, so each copy takes its own id */
+/* Design direction (owner-approved, 2026-12-02): sleek editorial, after the diagonal menu and the Awwwards reference
+ * Prägen Hätlen (Site of the Day winner): dark charcoal surfaces, oversized Archivo, mono index labels, hairline rules,
+ * one yellow accent, one calm easing curve. Replaces the earlier playful sticker look (hard shadows, tilts, tape). */
 @import "tailwindcss";
 @import "lenis/dist/lenis.css";
 
@@ -19,30 +15,28 @@
   /* Accent: charcoal on light surfaces, sand on dark (.on-dark) surfaces */
   --accent: #1f2426;
   --on-accent: #eef1f2;
-  /* Playful "sticker" pieces: hard offset shadow; charcoal on light, sand on dark */
-  --pop-shadow: #1f2426;
-  --ease-bounce: cubic-bezier(.34, 1.56, .64, 1);
+  /* The site's one easing curve: a long, calm settle with no overshoot (the name is kept from the playful era) */
+  --ease-bounce: cubic-bezier(.22, 1, .36, 1);
+  --ease-swing: cubic-bezier(.76, 0, .24, 1); /* big moves: the menu sweep, section wipes */
 }
-@utility on-dark { --accent: #d1bfa8; --on-accent: #1f2426; --pop-shadow: #d1bfa8; }
+@utility on-dark { --accent: #d1bfa8; --on-accent: #1f2426; }
 
-/* Sticker pieces: a charcoal outline and a hard shadow. Tilt them with rotate-* and straighten with hover:rotate-0. */
 @layer components {
-  .pop {
-    border: 2px solid var(--color-ink);
-    box-shadow: 5px 5px 0 var(--pop-shadow);
-    transition: rotate .45s var(--ease-bounce), translate .45s var(--ease-bounce), box-shadow .45s var(--ease-bounce), background-color .3s, color .3s;
-  }
-  .pop-hover:hover, .group:hover > .pop-hover-child { translate: -3px -3px; box-shadow: 9px 9px 0 var(--pop-shadow); }
-  .pop-sm { border: 2px solid var(--color-ink); box-shadow: 3px 3px 0 var(--pop-shadow); }
-  /* Caution tape */
-  .tape-stripes { background: repeating-linear-gradient(-45deg, var(--color-signal) 0 18px, var(--color-ink) 18px 36px); }
+  /* Surfaces: a hairline border in the current text colour; hover only firms it up */
+  .pop { border: 1px solid color-mix(in srgb, currentColor 14%, transparent); transition: border-color .4s var(--ease-bounce), background-color .4s var(--ease-bounce), color .4s var(--ease-bounce); }
+  .pop-hover:hover, .group:hover > .pop-hover-child { border-color: color-mix(in srgb, currentColor 45%, transparent); }
+  .pop-sm { border: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+  /* Mono index label, as in the menu: [01] SERVICES */
+  .index { font-family: var(--font-mono); font-size: .75rem; line-height: 1; letter-spacing: .14em; text-transform: uppercase; }
+  /* Hairline rule */
+  .hairline { border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
 }
 
 @theme inline {
   --color-*: initial;
   /* Stone Loft (exact values) */
   --color-ink: #1f2426;     /* charcoal */
-  --color-steel: #6c7478;   /* steel */
+  --color-steel: #5f676b;   /* steel, darkened from #6c7478 for 4.5:1 text contrast */
   --color-mist: #b8bfc2;    /* light steel */
   --color-paper: #eef1f2;   /* off-white */
   --color-sand: #d1bfa8;    /* warm sand accent */
@@ -60,7 +54,7 @@
   --color-black: #0b0e0f;   /* shadow tone, tinted toward charcoal */
   /* Role aliases used across components */
   --color-navy: #1f2426;                                       /* primary text, dark sections */
-  --color-slate: #6c7478;                                      /* secondary text */
+  --color-slate: #5f676b;                                      /* secondary text */
   --color-white: #eef1f2;                                      /* page ground, text on dark */
   --color-soft: color-mix(in srgb, #b8bfc2 38%, #eef1f2);      /* light-steel surface */
   --color-brand: var(--accent);                                /* accent (context-aware) */
@@ -77,14 +71,11 @@
   --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
   @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
   @keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(.75); } }
-  --animate-wiggle: wiggle .5s ease-in-out;
-  @keyframes wiggle { 0%, 100% { rotate: 0deg; } 25% { rotate: -12deg; } 50% { rotate: 10deg; } 75% { rotate: -5deg; } }
-  --animate-spin-slow: spin 18s linear infinite;
-  --animate-bob: bob 2.4s ease-in-out infinite;
-  @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 6px; } }
 }
 
 html, body { overflow-x: clip; }
+/* Keep the scrollbar slot even when Lenis stops scrolling (menu open), so the page never reflows sideways */
+html { scrollbar-gutter: stable; }
 body { background: var(--color-white); color: var(--color-navy); font-family: var(--font-sans); }
 h1, h2, h3, h4 { font-family: var(--font-display); font-stretch: 112%; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
 .font-display { font-stretch: 112%; }
@@ -93,11 +84,12 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-stretch: 112%; letter-sp
 .container-x { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 1.25rem; }
 @media (min-width: 768px) { .container-x { padding-inline: 2rem; } }
 
-.display-xl { font-size: clamp(2.5rem, 6vw, 5.2rem); line-height: 1; font-weight: 800; font-stretch: 118%; letter-spacing: -0.03em; }
+.display-xl { font-size: clamp(2.6rem, 6.4vw, 5.8rem); line-height: .98; font-weight: 800; font-stretch: 118%; letter-spacing: -0.035em; }
 /* Hero headline: Archivo pushed wide and heavy */
-.hero-type { font-size: clamp(2.9rem, 8.4vw, 7.4rem); line-height: .92; font-weight: 900; font-stretch: 125%; letter-spacing: -0.04em; }
-
-.display-lg { font-size: clamp(2rem, 4.2vw, 3.4rem); line-height: 1.05; font-weight: 800; font-stretch: 115%; letter-spacing: -0.025em; }
+.hero-type { font-size: clamp(2.9rem, 8.4vw, 7.6rem); line-height: .92; font-weight: 900; font-stretch: 125%; letter-spacing: -0.04em; }
+.display-lg { font-size: clamp(2.1rem, 4.6vw, 3.8rem); line-height: 1.02; font-weight: 800; font-stretch: 115%; letter-spacing: -0.03em; }
+/* Big list rows, like the menu's links */
+.display-row { font-size: clamp(1.9rem, 4.4vw, 3.6rem); line-height: 1.02; font-weight: 800; font-stretch: 116%; letter-spacing: -0.03em; }
 
 /* Background grid used on dark sections */
 .grid-bg {
@@ -126,6 +118,6 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-stretch: 112%; letter-sp
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .animate-marquee, .animate-pulse-dot, .animate-wiggle, .animate-spin-slow, .animate-bob, .group:hover .group-hover\:animate-wiggle { animation: none; }
+  .animate-marquee, .animate-pulse-dot { animation: none; }
   .pop { transition: none; }
 }

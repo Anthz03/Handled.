@@ -4,6 +4,7 @@
 |---|---|---|
 | High | Replace contact placeholders | `site.ts` (email, phone, location, hours, socials, domain) |
 | High | Portfolio permissions | Get OK to feature Heron Freight (`heron-freight-website`), Barangay 43 Pasay City (`barangay-management-system`), and the partner optical clinic (`one-optics-clinic`) before launch; remove an entry from `projects` in `data.ts` if one says no |
+| Medium | Redesign follow-up | Process, Team, Contact and Insights pages got the shared restyle but no page-specific redesign; production build not yet run |
 | Medium | Project visuals | Project cards use code-drawn illustrations; add real screenshots once permissions are in |
 | High | Resend credentials | Form is built; set `RESEND_API_KEY` and `CONTACT_TO_EMAIL` to start receiving inquiries |
 | High | Messenger link | Set `site.socials.messenger` to show the Messenger buttons |
