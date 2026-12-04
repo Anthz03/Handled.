@@ -49,20 +49,24 @@ export function StaggerItem({ children, className, as = "div" }: { children: Rea
   );
 }
 
-/** Headline that reveals word by word on load. */
-export function SplitWords({ text, className, accent = [], delay = 0 }: { text: string; className?: string; accent?: string[]; delay?: number }) {
+/** Headline whose words slide up from behind a mask: on load, or (inView) when it scrolls into view. */
+export function SplitWords({ text, className, accent = [], delay = 0, inView = false }: { text: string; className?: string; accent?: string[]; delay?: number; inView?: boolean }) {
   const reduce = useReducedMotion();
   const words = text.split(" ");
   return (
-    <span className={className} aria-label={text}>
+    // The words start clipped by their masks, so the in-view check watches the visible outer span instead
+    <motion.span
+      className={className}
+      aria-label={text}
+      initial={reduce ? false : "hidden"}
+      {...(inView ? { whileInView: "shown", viewport: { once: true, amount: 0.5 } } : { animate: "shown" })}
+    >
       {words.map((w, i) => (
         <Fragment key={i}>
           <span className="inline-block overflow-hidden pb-[0.08em] align-bottom" aria-hidden="true">
             <motion.span
               className={`inline-block ${accent.includes(w) ? "text-brand" : ""}`}
-              initial={reduce ? false : { y: "105%" }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.8, delay: delay + i * 0.06, ease }}
+              variants={{ hidden: { y: "105%" }, shown: { y: 0, transition: { duration: 0.9, delay: delay + i * 0.05, ease } } }}
             >
               {w}
             </motion.span>
@@ -70,7 +74,7 @@ export function SplitWords({ text, className, accent = [], delay = 0 }: { text: 
           {i < words.length - 1 && " "}
         </Fragment>
       ))}
-    </span>
+    </motion.span>
   );
 }
 
@@ -84,6 +88,21 @@ export function Parallax({ children, speed = 0.2, className }: { children: React
     <motion.div ref={ref} style={reduce ? undefined : { y }} className={className}>
       {children}
     </motion.div>
+  );
+}
+
+/** Frame whose content drifts inside its crop as it scrolls past (slower than the page): for photos. */
+export function ParallaxFrame({ children, className = "", amount = 0.08 }: { children: React.ReactNode; className?: string; amount?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], [`${-amount * 100}%`, `${amount * 100}%`]);
+  return (
+    <div ref={ref} className={`overflow-hidden ${className}`}>
+      <motion.div style={reduce ? undefined : { y, scale: 1 + amount * 2 }} className="absolute inset-0">
+        {children}
+      </motion.div>
+    </div>
   );
 }
 

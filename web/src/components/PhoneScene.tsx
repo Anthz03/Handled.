@@ -1,5 +1,5 @@
 "use client";
-import type { MotionValue } from "framer-motion";
+import { useSpring, type MotionValue } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { BROWSER_BAR_H, SITE_W_MOBILE } from "@/lib/sampleSite";
 
@@ -23,7 +23,7 @@ const DH = SH + 2 * (BEZ + RIM);
 const R = 66; // outer corner radius
 const STATUS_H = 50;
 const BAR_H = (BROWSER_BAR_H * SW) / SITE_W_MOBILE;
-const LAYERS = 10;
+const LAYERS = 24; // thickness slices; only the rounded corners rely on them, the straight sides are solid walls
 const DEPTH = 40; // thickness
 const REST_Y = 0.8; // the lying phone's centre sits this far down the view; the hero's CLOSED_AT must match
 
@@ -36,6 +36,13 @@ export default function PhoneScene({ lid, toOpen, toRest, site, still }: Drive) 
   const pageImg = useRef<HTMLImageElement>(null);
   const off = useRef<HTMLDivElement>(null);
   const scrollMax = useRef(0);
+  // Where the cursor is, -1 → 1 on each axis, eased: the open phone leans a few degrees toward it (mouse devices only)
+  const px = useSpring(0, { stiffness: 60, damping: 18 });
+  const py = useSpring(0, { stiffness: 60, damping: 18 });
+  // Drag to turn the standing phone (degrees); let go and it springs back with a small wobble
+  const dragY = useSpring(0, { stiffness: 110, damping: 11 });
+  const dragX = useSpring(0, { stiffness: 110, damping: 11 });
+  const glare = useRef<HTMLDivElement>(null);
 
   const measurePage = () => {
     const img = pageImg.current;
@@ -44,6 +51,7 @@ export default function PhoneScene({ lid, toOpen, toRest, site, still }: Drive) 
   };
 
   useEffect(() => {
+    let standing = false, raf = 0;
     const apply = () => {
       const el = box.current, d = device.current;
       if (!el || !d) return;
@@ -62,22 +70,53 @@ export default function PhoneScene({ lid, toOpen, toRest, site, still }: Drive) 
       // Size and height follow u² so it turns first and grows mostly after
       const pose = (k: "rx" | "ry" | "rz" | "s" | "y") => lerp(lerp(poses.start[k], poses.open[k], k === "s" || k === "y" ? u * u : u), poses.rest[k], v);
       const s = pose("s");
-      d.style.transform = `translate3d(0, ${pose("y") - vh / 2}px, 0) rotateX(${pose("rx")}deg) rotateY(${pose("ry")}deg) rotateZ(${pose("rz")}deg) scale3d(${s}, ${s}, ${s})`;
+      const lean = u * (1 - v); // only while it stands
+      standing = lean > 0.001;
+      // While it stands: a slow turn across the preview's scroll, a gentle idle sway, and the cursor lean
+      // (a cosine across the scroll, so the turn has no corners), plus the drag
+      const k = clamp(site.get()), t = still ? 0 : performance.now() / 1000;
+      const turn = -Math.cos(k * Math.PI); // -1 → 1, eased at both ends
+      const rx = pose("rx") + (-py.get() * 5 + Math.sin(k * Math.PI) * 3 + Math.sin(t * 0.9) * 1.2 + dragX.get()) * lean;
+      const ry = pose("ry") + (px.get() * 9 + turn * 8 + Math.sin(t * 0.6) * 2.5 + dragY.get()) * lean;
+      const rz = pose("rz") + (-turn * 1.5 + Math.sin(t * 0.45) * 0.6) * lean;
+      d.style.transform = `translate3d(0, ${pose("y") - vh / 2}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale3d(${s}, ${s}, ${s})`;
+      d.style.pointerEvents = lean > 0.6 && !still ? "auto" : "none";
+      // The glass catches the light on the side the phone turns away from
+      if (glare.current) glare.current.style.background = `radial-gradient(circle at ${50 - (ry - pose("ry")) * 2.5}% ${35 + (rx - pose("rx")) * 3}%, rgba(255,255,255,0.16), rgba(255,255,255,0) 48%)`;
       if (off.current) off.current.style.opacity = String(1 - awake);
       if (pageImg.current) pageImg.current.style.transform = `translateY(${-clamp(site.get()) * scrollMax.current}px)`;
     };
     apply();
-    const offs = [lid, toOpen, toRest, site].map((m) => m.on("change", apply));
+    const offs = [lid, toOpen, toRest, site, px, py, dragX, dragY].map((m) => m.on("change", apply));
     const ro = new ResizeObserver(apply);
     if (box.current) ro.observe(box.current);
-    return () => { offs.forEach((o) => o()); ro.disconnect(); };
-  }, [lid, toOpen, toRest, site, still]);
+    const fine = !still && window.matchMedia("(pointer: fine)").matches;
+    const onMove = (e: PointerEvent) => { px.set((e.clientX / window.innerWidth) * 2 - 1); py.set((e.clientY / window.innerHeight) * 2 - 1); };
+    if (fine) window.addEventListener("pointermove", onMove, { passive: true });
+    // Drag: sideways turns it, up and down tips it; vertical touch scrolling still scrolls (touch-action: pan-y)
+    const d = device.current;
+    let from: { x: number; y: number; id: number } | null = null;
+    const down = (e: PointerEvent) => { from = { x: e.clientX, y: e.clientY, id: e.pointerId }; d?.setPointerCapture(e.pointerId); d?.classList.add("cursor-grabbing"); };
+    const drag = (e: PointerEvent) => {
+      if (!from || e.pointerId !== from.id) return;
+      dragY.set(Math.max(-55, Math.min(55, (e.clientX - from.x) * 0.35)));
+      dragX.set(Math.max(-25, Math.min(25, -(e.clientY - from.y) * 0.15)));
+    };
+    const up = () => { from = null; dragY.set(0); dragX.set(0); d?.classList.remove("cursor-grabbing"); };
+    if (!still && d) { d.addEventListener("pointerdown", down); d.addEventListener("pointermove", drag); d.addEventListener("pointerup", up); d.addEventListener("pointercancel", up); }
+    // Idle sway: repaint every frame only while the phone stands open
+    const tick = () => { if (standing) apply(); raf = requestAnimationFrame(tick); };
+    if (!still) raf = requestAnimationFrame(tick);
+    return () => { offs.forEach((o) => o()); ro.disconnect(); window.removeEventListener("pointermove", onMove); cancelAnimationFrame(raf);
+      if (d) { d.removeEventListener("pointerdown", down); d.removeEventListener("pointermove", drag); d.removeEventListener("pointerup", up); d.removeEventListener("pointercancel", up); }
+    };
+  }, [lid, toOpen, toRest, site, still, px, py, dragX, dragY]);
 
   return (
     <div ref={box} aria-hidden="true" className="absolute inset-0 overflow-hidden">
       <div
         ref={device}
-        className="absolute left-1/2 top-1/2 [transform-style:preserve-3d] will-change-transform"
+        className="absolute left-1/2 top-1/2 cursor-grab touch-pan-y select-none [transform-style:preserve-3d] will-change-transform"
         style={{ width: DW, height: DH, marginLeft: -DW / 2, marginTop: -DH / 2 }}
       >
         {/* Soft shadow under it, on the "table", seen when it lies down */}
@@ -86,6 +125,13 @@ export default function PhoneScene({ lid, toOpen, toRest, site, still }: Drive) 
         {Array.from({ length: LAYERS }).map((_, i) => (
           <div key={i} className="absolute inset-0 bg-linear-to-r from-alu-500 via-alu-200 to-alu-500" style={{ borderRadius: R, transform: `translateZ(${-((i + 1) * DEPTH) / LAYERS}px)` }} />
         ))}
+        {/* Solid side walls along the straight edges, so the phone has no gaps when seen side-on */}
+        <div className="absolute left-0 bg-linear-to-r from-alu-200 via-alu-100 to-alu-400" style={{ top: R, height: DH - 2 * R, width: DEPTH, transformOrigin: "left center", transform: "rotateY(90deg)" }} />
+        <div className="absolute right-0 bg-linear-to-l from-alu-200 via-alu-100 to-alu-400" style={{ top: R, height: DH - 2 * R, width: DEPTH, transformOrigin: "right center", transform: "rotateY(-90deg)" }} />
+        <div className="absolute top-0 bg-linear-to-b from-alu-200 via-alu-100 to-alu-400" style={{ left: R, width: DW - 2 * R, height: DEPTH, transformOrigin: "center top", transform: "rotateX(-90deg)" }} />
+        <div className="absolute bottom-0 bg-linear-to-t from-alu-200 via-alu-100 to-alu-400" style={{ left: R, width: DW - 2 * R, height: DEPTH, transformOrigin: "center bottom", transform: "rotateX(90deg)" }} />
+        {/* Back panel */}
+        <div className="absolute inset-0 bg-linear-to-br from-alu-300 to-alu-600" style={{ borderRadius: R, transform: `translateZ(${-DEPTH}px)` }} />
         {/* Side buttons */}
         <span className="absolute -left-[4px] top-[20%] h-[7%] w-[6px] rounded-l bg-alu-400" style={{ transform: `translateZ(${-DEPTH / 2}px)` }} />
         <span className="absolute -left-[4px] top-[29%] h-[7%] w-[6px] rounded-l bg-alu-400" style={{ transform: `translateZ(${-DEPTH / 2}px)` }} />
@@ -111,6 +157,7 @@ export default function PhoneScene({ lid, toOpen, toRest, site, still }: Drive) 
               {/* Off until it wakes */}
               <div ref={off} className="absolute inset-0 z-20 bg-[#060708]" />
               <div className="pointer-events-none absolute inset-0 z-20 bg-[linear-gradient(120deg,rgba(255,255,255,0.10)_0%,rgba(255,255,255,0)_42%)]" />
+              <div ref={glare} className="pointer-events-none absolute inset-0 z-20" />
             </div>
           </div>
         </div>
