@@ -14,7 +14,7 @@ export function SectionHeading({ title, body, center, light, n, label }: { title
   return (
     <Reveal className={`max-w-3xl ${center ? "mx-auto text-center" : ""}`}>
       {label && <Index n={n} label={label} className={`mb-6 ${light ? "text-mist" : "text-steel"}`} />}
-      <h2 className={`display-lg ${light ? "text-paper" : "text-navy"}`}>{title}</h2>
+      <h2 className={`display-lg ${light ? "text-paper" : "text-navy"}`}><SplitWords inView text={title} /></h2>
       {body && <p className={`mt-6 max-w-2xl text-lg leading-relaxed ${light ? "text-mist" : "text-slate"}`}>{body}</p>}
     </Reveal>
   );

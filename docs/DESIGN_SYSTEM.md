@@ -35,7 +35,10 @@ Four rounded squares in a 2×2 grid forming a "C": the top-left block and connec
 
 ## Motion (components/Motion.tsx)
 - `Reveal`: fade and rise once in view. `Stagger` / `StaggerItem`: staggered children.
-- `SplitWords`: word-by-word headline reveal (used in page headers).
+- `SplitWords`: word-by-word masked headline reveal (page headers on load; section headings with `inView`, once they scroll in).
+- `ParallaxFrame amount={n}`: an image drifts inside its clipped frame on scroll (founder portraits).
+- `SceneRail` (separate file): numbered section rail on the right edge, wide screens only.
+- Hero: a spotlight that darkens the stage around the phone, a warm glow and two soft light beams come up behind the phone as it wakes; the open phone leans slightly toward the cursor (fine pointers only), turns slowly across the preview, sways when idle, and can be dragged to turn.
 - `Parallax speed={n}`: scroll-linked vertical drift.
 - `CountUp`, `Spotlight` (cursor glow), `ScrollProgress`.
 - Easing: `[0.22, 1, 0.36, 1]`, 0.5–1s. Everything is disabled under `prefers-reduced-motion`.
@@ -69,4 +72,4 @@ The hero laptop's screen shows pre-made images in `public/sample/`. To change th
 - Every button that starts a project says **Get my free preview**.
 
 ## Menu
-Diagonal full screen (`SiteShell.tsx`): the dark menu comes in over the page. A diagonal edge (sloping down to the right, 8°) sweeps from the top of the screen to the bottom, uncovering the menu above it; the menu's content stays level and drifts down slightly into place. Underneath, the page is pushed: it turns clockwise in place, zooming just enough that it always covers the whole screen. Five big links stagger in, with a preview on the left that changes with the hovered link; small links for Home, About, Insights and Process; a footer row with the location and the free-preview button. Closing sweeps the edge back up. Under reduced motion the menu fades in.
+Diagonal full screen (`SiteShell.tsx`): the dark menu comes in over the page. A diagonal edge (sloping down to the right, 8°) sweeps from the top of the screen to the bottom, uncovering the menu above it, led by three bands in white, light grey and grey (a layered wipe); the menu's content stays level and drifts down slightly into place. Underneath, the page is pushed: it turns clockwise in place, zooming just enough that it always covers the whole screen. Five big links stagger in, with a preview on the left that changes with the hovered link; small links for Home, About, Insights and Process; a footer row with the location and the free-preview button. Closing sweeps the edge back up. Under reduced motion the menu fades in.

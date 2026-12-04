@@ -20,6 +20,8 @@ import { smoothScroll } from "@/lib/lenis";
 const TURN = 8; // degrees: the slope of the sweeping edge, and how far the page underneath turns
 const DRIFT = 0.18; // the menu content starts this far up (fraction of the screen) and drifts into place
 const EASE = [0.76, 0, 0.24, 1] as const;
+const WIPE_LAG = 0.09; // each wipe colour trails the one before by this share of the animation
+const WIPES = ["#ffffff", "var(--color-alu-200)", "var(--color-steel)"]; // then the black menu itself
 const PRIMARY = ["/services", "/projects", "/pricing", "/team", "/contact"];
 const primary = PRIMARY.map((href) => nav.find((n) => n.href === href)!).filter(Boolean);
 const secondary = [...nav.filter((n) => !PRIMARY.includes(n.href)), { label: "Process", href: "/process" }];
@@ -32,6 +34,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const pageRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const wipeRefs = useRef<(HTMLDivElement | null)[]>([]);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
   const vpTop = useRef(0); // the viewport's top, in page coordinates, when the menu opened
@@ -55,10 +58,13 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       page.style.transformOrigin = `${W / 2}px ${vpTop.current + H / 2}px`;
       page.style.transform = reduce ? "" : `rotate(${turn}rad) scale(${zoom})`;
     }
+    // The sweeping edge: above the screen at 0 (left end at -slope, right end at 0), below it at 1. Layered wipe: white,
+    // light grey and grey bands run ahead of the black menu, each a step behind the last (reversed on close)
+    const edge = (k: number) => { const left = k * (H + slope) - slope; return `polygon(0 0, 100% 0, 100% ${left + slope}px, 0 ${left}px)`; };
+    const step = (j: number) => Math.min(1, Math.max(0, (T - j * WIPE_LAG) / (1 - 3 * WIPE_LAG)));
+    wipeRefs.current.forEach((el, j) => { if (el) el.style.clipPath = reduce ? "polygon(0 0,0 0,0 0)" : edge(step(j)); });
     if (panel) {
-      // The sweeping edge: above the screen at 0 (left end at -slope, right end at 0), below it at 1
-      const left = T * (H + slope) - slope;
-      panel.style.clipPath = reduce ? "none" : `polygon(0 0, 100% 0, 100% ${left + slope}px, 0 ${left}px)`;
+      panel.style.clipPath = reduce ? "none" : edge(step(3));
       panel.style.opacity = reduce ? String(T) : "";
     }
     // The header row stays put; the rest drifts down into place
@@ -79,7 +85,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     const id = ++runId.current;
     setPhase("closing");
     t.stop();
-    await animate(t, 0, { duration: reduce ? 0.2 : 0.8, ease: EASE });
+    await animate(t, 0, { duration: reduce ? 0.2 : 1, ease: EASE });
     if (id === runId.current) setPhase("closed");
   }, [phase, t, reduce]);
 
@@ -93,7 +99,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     page.inert = true;
     apply();
     const id = ++runId.current;
-    animate(t, 1, { duration: reduce ? 0.2 : 0.9, ease: EASE }).then(() => {
+    animate(t, 1, { duration: reduce ? 0.2 : 1.15, ease: EASE }).then(() => {
       if (id !== runId.current) return;
       setPhase("open");
       firstLinkRef.current?.focus({ preventScroll: true });
@@ -165,6 +171,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         {expanded ? "Close" : "Menu"}
       </button>
 
+      {shown &&
+        WIPES.map((c, j) => (
+          <div key={c} ref={(el) => { wipeRefs.current[j] = el; }} aria-hidden="true" className="pointer-events-none fixed inset-0 [clip-path:polygon(0_0,100%_0,100%_0,0_0)]" style={{ background: c, zIndex: 55 + j }} />
+        ))}
       {shown && (
         <div
           ref={panelRef}
@@ -185,7 +195,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <nav aria-label="Main">
-              <motion.ul initial="hide" animate={expanded ? "show" : "hide"} variants={{ show: { transition: { staggerChildren: 0.06, delayChildren: reduce ? 0 : 0.45 } }, hide: {} }}>
+              <motion.ul initial="hide" animate={expanded ? "show" : "hide"} variants={{ show: { transition: { staggerChildren: 0.06, delayChildren: reduce ? 0 : 0.6 } }, hide: {} }}>
                 {primary.map((l, i) => (
                   <motion.li key={l.href} variants={{ hide: { opacity: 0, y: reduce ? 0 : 36 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } } }}>
                     <Link
@@ -208,7 +218,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               </motion.ul>
               <motion.ul
                 initial={{ opacity: 0 }}
-                animate={{ opacity: expanded ? 1 : 0, transition: { delay: expanded && !reduce ? 0.8 : 0, duration: 0.4 } }}
+                animate={{ opacity: expanded ? 1 : 0, transition: { delay: expanded && !reduce ? 0.95 : 0, duration: 0.4 } }}
                 className="mt-8 flex flex-wrap gap-x-6 gap-y-2"
               >
                 {secondary.map((l) => (

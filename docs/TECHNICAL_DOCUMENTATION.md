@@ -32,6 +32,7 @@ STARTUP/
 | `PhoneScene` (client, lazy) | The CSS 3D phone and the phone-width sample site on its screen |
 | `IndexList` (client) | Big numbered rows with hairlines and a cursor-following preview (homepage Services and Work) |
 | `Statement` (client) | Sentence that lights up word by word on scroll |
+| `SceneRail` (client) | Fixed right-edge list of homepage sections (by `id`); marks the one crossing mid-screen and scrolls to one on click. Shown at `xl` and up |
 | `Footer` | Logo, nav, services, socials, legal links |
 | `Section.tsx` | `Eyebrow`, `SectionHeading`, `PageHeader` |
 | `Button` | Link button: primary, secondary, ghost, light |

@@ -6,6 +6,7 @@ import { FounderCard } from "@/components/FounderCard";
 import { PostCard } from "@/components/PostCard";
 import { IndexList } from "@/components/IndexList";
 import { Statement } from "@/components/Statement";
+import { SceneRail } from "@/components/SceneRail";
 import { MockupPanel } from "@/components/Mockup";
 import { DemoBadge } from "@/components/DemoBadge";
 import { Reveal, Stagger, StaggerItem } from "@/components/Motion";
@@ -32,8 +33,19 @@ export default function Home() {
   ];
   const industries = ["Cafés", "Restaurants", "Barbershops", "Salons", "Clinics", "Studios", "Local shops"];
 
+  const scenes = [
+    { id: "intro", n: "00", label: "Intro" },
+    { id: "how", n: "02", label: "How it works" },
+    { id: "services", n: "03", label: "Services" },
+    { id: "work", n: "04", label: "Work" },
+    { id: "pricing", n: "05", label: "Pricing" },
+    { id: "team", n: "06", label: "Team" },
+    { id: "insights", n: "07", label: "Insights" },
+  ];
+
   return (
     <>
+      <SceneRail scenes={scenes} />
       {/* Hero: the phone wakes up on a free preview, then lies down onto the statement behind it */}
       <PhoneHero>
         <div className="container-x w-full py-10">
@@ -50,7 +62,7 @@ export default function Home() {
       </PhoneHero>
 
       {/* How it works */}
-      <section className="bg-paper py-28 md:py-36">
+      <section id="how" className="bg-paper py-28 md:py-36">
         <div className="container-x grid gap-14 lg:grid-cols-[1fr_1.4fr]">
           <div className="lg:sticky lg:top-32 lg:self-start">
             <SectionHeading n="02" label="How it works" title="Three steps. You only pay at the second." />
@@ -71,7 +83,7 @@ export default function Home() {
       </section>
 
       {/* Services */}
-      <section className="border-t border-ink/15 bg-paper py-28 md:py-36">
+      <section id="services" className="border-t border-ink/15 bg-paper py-28 md:py-36">
         <div className="container-x">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <SectionHeading n="03" label="Services" title="Websites first. The rest when you need it." />
@@ -92,7 +104,7 @@ export default function Home() {
       </section>
 
       {/* Work */}
-      <section className="bg-ink py-28 text-paper on-dark md:py-36">
+      <section id="work" className="bg-ink py-28 text-paper on-dark md:py-36">
         <div className="container-x">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <SectionHeading light n="04" label="Work" title="Things we've built, each one labeled." body="Client work, prototypes and course projects. We say which is which." />
@@ -115,7 +127,7 @@ export default function Home() {
       </section>
 
       {/* Pricing */}
-      <section className="bg-paper py-28 md:py-36">
+      <section id="pricing" className="bg-paper py-28 md:py-36">
         <div className="container-x">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <SectionHeading n="05" label="Pricing" title="Prices you see before you ask." body="The preview is free. Then 50% down, 50% on launch, two rounds of revisions." />
@@ -138,7 +150,7 @@ export default function Home() {
       </section>
 
       {/* Team */}
-      <section className="border-t border-ink/15 bg-paper py-28 md:py-36">
+      <section id="team" className="border-t border-ink/15 bg-paper py-28 md:py-36">
         <div className="container-x grid gap-16 lg:grid-cols-[1fr_1.4fr] lg:items-start">
           <div className="lg:sticky lg:top-32">
             <SectionHeading n="06" label="Team" title="Two students. One spontaneous idea." body="We're Benildeans who share a love for technology and a drive to build things that solve real-world problems." />
@@ -153,7 +165,7 @@ export default function Home() {
       </section>
 
       {/* Insights */}
-      <section className="border-t border-ink/15 bg-paper py-28 md:py-36">
+      <section id="insights" className="border-t border-ink/15 bg-paper py-28 md:py-36">
         <div className="container-x">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <SectionHeading n="07" label="Insights" title="Quick reads for busy owners." />

@@ -251,3 +251,15 @@
 
 **Verified:** typecheck and lint pass. Browser at 1024x768: homepage top to footer, hover previews, project/service detail, pricing. At 375x812: hero phone and service rows. Not run: production build.
 
+## 2026-12-04: Motion polish
+**Why:** a second pass over Awwwards sites with a monochrome or industrial look and parallax or 3D motion. References: Ironflow (heat glow, one accent), Artem Gavrysh (section rail), Epione (masked line reveals), Andrew (dark stage, light beams, tilting object).
+
+**Done**
+- Hero: warm glow and light beams fade in behind the phone as it wakes; the open phone leans toward the cursor (spring, fine pointers only, off under reduced motion).
+- Section headings reveal word by word when scrolled into view (`SplitWords inView`). The in-view check sits on the outer line, since the clipped words themselves never count as visible.
+- Founder portraits drift inside their frames on scroll (`ParallaxFrame`).
+- `SceneRail`: numbered section rail on the right at wide screens; homepage sections got ids.
+- Hero phone: the scroll story is 1.5x longer (450svh) so it is harder to skim past; the phone's own moves (rise, lie down) keep their old scroll length and the extra goes to the site scrolling on its screen. Solid side walls and a back panel, so it holds up side-on. A darker spotlight drops the stage around the phone toward black. The phone follows the scroll through a spring, the site on its screen eases in and out, and the turn across the preview is a cosine (no corners). It sways gently when idle, can be dragged to turn (sideways turns, up and down tips; springs back with a small wobble; vertical touch scrolling still scrolls), and its glass glare moves with the angle. A "Drag the phone to turn it" hint shows while it stands.
+- Menu: a layered wipe. White, light grey and grey bands sweep ahead of the black menu along the same diagonal edge, each a step behind the last; reversed on close. Open 1.15s, close 1s.
+
+**Verified:** typecheck and lint pass. Scripted headless browser tour at 1440x900 and 390x844: no console errors, rail tracks sections, portrait drift moves, headings reveal. Not run: production build.
