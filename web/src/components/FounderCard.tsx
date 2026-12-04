@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import type { Founder } from "@/lib/data";
-import { ParallaxFrame } from "./Motion";
+import { ParallaxFrame, WipeReveal } from "./Motion";
 
 // A portrait (greyscale until hovered, drifting inside its frame as it scrolls), the role as a mono label, then the name and bio. `full` adds the details.
 export function FounderCard({ f, full }: { f: Founder; full?: boolean; i?: number }) {
@@ -9,6 +9,7 @@ export function FounderCard({ f, full }: { f: Founder; full?: boolean; i?: numbe
     <article className="group h-full">
       <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-well">
         {f.photo ? (
+          <WipeReveal className="absolute inset-0">
           <ParallaxFrame className="absolute inset-0">
             <Image
               src={f.photo}
@@ -18,6 +19,7 @@ export function FounderCard({ f, full }: { f: Founder; full?: boolean; i?: numbe
               className="object-cover object-[50%_25%] grayscale transition duration-700 ease-[var(--ease-bounce)] group-hover:grayscale-0"
             />
           </ParallaxFrame>
+          </WipeReveal>
         ) : (
           <span role="img" aria-label="Portrait placeholder" className="absolute inset-0 grid place-items-center font-display text-8xl font-extrabold text-paper/20">{f.initials}</span>
         )}

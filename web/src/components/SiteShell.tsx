@@ -6,6 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { animate, motion, useMotionValue, useReducedMotion } from "framer-motion";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { MockupPanel } from "./Mockup";
+import { LiveClock } from "./LiveClock";
 import { founders, packages } from "@/lib/data";
 import { hasEmail, nav, site } from "@/lib/site";
 import { smoothScroll } from "@/lib/lenis";
@@ -31,6 +32,14 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const reduce = !!useReducedMotion();
   const [phase, setPhase] = useState<"closed" | "opening" | "open" | "closing">("closed");
   const [hovered, setHovered] = useState<string | null>(null);
+  const [scrolled, setScrolled] = useState(false); // past the first screen: the header's preview button shows
+
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > window.innerHeight * 0.7);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
   const pageRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -47,11 +56,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     const T = t.get(), H = window.innerHeight, W = document.documentElement.clientWidth;
     const slope = Math.tan((TURN * Math.PI) / 180) * W; // how much lower the edge is at the right than at the left
     if (page) {
-      // Only what was on screen moves: clip the page to the viewport it showed when the menu opened
-      page.style.clipPath = `inset(${vpTop.current}px 0px ${Math.max(0, page.offsetHeight - vpTop.current - H)}px 0px)`;
       // Pushed: turns clockwise about the screen's centre and zooms just enough to cover all four of the screen's
       // corners, so none of its edges ever comes into view (a turned page's top-right corner sits lower than its
-      // top-left, so drifting it down would open a gap there)
+      // top-left, so drifting it down would open a gap there). That zoom also means only what was on screen shows,
+      // so the page needs no clip (a clip on a turning page made the GPU redraw it through a mask every frame).
       const turn = ((reduce ? 0 : T) * TURN * Math.min(1, (1.3 * W) / H) * Math.PI) / 180;
       const c = Math.cos(turn), sn = Math.sin(turn);
       const zoom = Math.max(c + (H / W) * sn, c + (W / H) * sn);
@@ -62,7 +70,23 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     // light grey and grey bands run ahead of the black menu, each a step behind the last (reversed on close)
     const edge = (k: number) => { const left = k * (H + slope) - slope; return `polygon(0 0, 100% 0, 100% ${left + slope}px, 0 ${left}px)`; };
     const step = (j: number) => Math.min(1, Math.max(0, (T - j * WIPE_LAG) / (1 - 3 * WIPE_LAG)));
-    wipeRefs.current.forEach((el, j) => { if (el) el.style.clipPath = reduce ? "polygon(0 0,0 0,0 0)" : edge(step(j)); });
+    // The bands are solid colour, so each is a big block turned to the edge's slope and slid down: a transform the GPU
+    // just moves, where an animated clip-path repainted three full-screen layers every frame. The block's bottom-left
+    // corner (its transform origin) sits on the edge just left of the screen. Sized to just cover the screen once
+    // turned (big blocks cost GPU fill every frame).
+    const a = (TURN * Math.PI) / 180;
+    const bh = H + slope + 0.05 * H; // tall enough to reach the top from the edge at its lowest
+    const x0 = -bh * Math.sin(a) - 0.02 * W; // the turned block leans left as it rises; start far enough left
+    const bw = (W - x0) / Math.cos(a) + 0.02 * W; // and wide enough that its right side still reaches the screen's
+    wipeRefs.current.forEach((el, j) => {
+      if (!el) return;
+      if (reduce) { el.style.visibility = "hidden"; return; }
+      const left = step(j) * (H + slope) - slope; // the edge's height at the screen's left side
+      el.style.width = `${bw}px`;
+      el.style.height = `${bh}px`;
+      el.style.transformOrigin = `0 ${bh}px`;
+      el.style.transform = `translate3d(${x0}px, ${left + (x0 / W) * slope - bh}px, 0) rotate(${TURN}deg)`;
+    });
     if (panel) {
       panel.style.clipPath = reduce ? "none" : edge(step(3));
       panel.style.opacity = reduce ? String(T) : "";
@@ -75,6 +99,15 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   const open = useCallback(() => {
     if (phase !== "closed" || !pageRef.current) return;
+    // Land a smooth scroll that is still gliding (e.g. a flick back to the top) before the menu stops it, so the page
+    // behind the menu, and the one you return to, is where you were heading, not frozen partway through a scene
+    const l = smoothScroll.lenis;
+    // (Lenis's own scrollTo ignores its current target, so stop it and jump there directly)
+    if (l && Math.abs(l.targetScroll - window.scrollY) >= 1) {
+      const to = l.targetScroll;
+      l.stop();
+      window.scrollTo(0, to);
+    }
     vpTop.current = window.scrollY - (pageRef.current.getBoundingClientRect().top + window.scrollY);
     setHovered(null);
     setPhase("opening");
@@ -96,12 +129,14 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     page.style.position = "relative";
     page.style.zIndex = "50"; // under the menu panel
     page.style.willChange = "transform";
-    page.inert = true;
     apply();
     const id = ++runId.current;
     animate(t, 1, { duration: reduce ? 0.2 : 1.15, ease: EASE }).then(() => {
       if (id !== runId.current) return;
       setPhase("open");
+      // Inert only once the swing is done: setting it restyles every element on the page, a long frame if done as it starts
+      page.inert = true;
+      document.documentElement.style.overflow = "clip"; // keys can't scroll the page behind either
       firstLinkRef.current?.focus({ preventScroll: true });
     });
   }, [phase, apply, t, reduce]);
@@ -113,6 +148,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     if (!page) return;
     for (const prop of ["position", "z-index", "background", "will-change", "transform", "transform-origin", "opacity", "clip-path"]) page.style.removeProperty(prop);
     page.inert = false;
+    document.documentElement.style.removeProperty("overflow");
   }, [phase]);
 
   // While the menu is up the page can't scroll (the panel itself can, on short screens); Escape closes
@@ -157,31 +193,48 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <Link href="/" onClick={phase === "closed" ? undefined : go("/")} className="pointer-events-auto inline-flex min-h-[44px] items-center font-display text-xl font-extrabold text-paper">
             {site.shortName}<span>.</span>
           </Link>
+          <LiveClock className="index ml-8 hidden text-paper/70 lg:inline" />
         </div>
       </div>
+      {/* The one action, in reach once the first screen (with its own button) is passed, as on The Web Alchemist and
+          Tovmach; the menu has its own while open */}
+      <div className="fixed right-4 top-4 z-[80] flex items-center gap-2 md:right-6 md:top-5">
+      {!shown && pathname !== "/start-project" && (
+        <Link
+          href="/start-project"
+          tabIndex={scrolled ? undefined : -1}
+          aria-hidden={scrolled ? undefined : true}
+          className={`pop-sm inline-flex min-h-[40px] items-center rounded-full bg-signal px-4 py-2.5 text-sm font-bold text-ink transition duration-500 ease-[var(--ease-bounce)] hover:-translate-y-0.5 active:scale-95 ${scrolled ? "" : "pointer-events-none translate-x-3 opacity-0"}`}
+        >
+          Free preview
+        </Link>
+      )}
       <button
         ref={buttonRef}
         type="button"
         onClick={() => (phase === "closed" ? open() : close())}
         aria-expanded={expanded}
         aria-controls="site-menu"
-        className="pop-sm fixed right-4 top-4 z-[80] inline-flex items-center gap-2 rounded-full bg-paper px-4 py-2.5 text-sm font-bold text-ink transition ease-[var(--ease-bounce)] hover:-translate-y-0.5 hover:-rotate-2 active:scale-95 md:right-6 md:top-5"
+        className="pop-sm inline-flex items-center gap-2 rounded-full bg-paper px-4 py-2.5 text-sm font-bold text-ink transition ease-[var(--ease-bounce)] hover:-translate-y-0.5 hover:-rotate-2 active:scale-95"
       >
         {expanded ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
         {expanded ? "Close" : "Menu"}
       </button>
+      </div>
 
-      {shown &&
-        WIPES.map((c, j) => (
-          <div key={c} ref={(el) => { wipeRefs.current[j] = el; }} aria-hidden="true" className="pointer-events-none fixed inset-0 [clip-path:polygon(0_0,100%_0,100%_0,0_0)]" style={{ background: c, zIndex: 55 + j }} />
+      {/* The menu and its bands stay mounted, hidden while closed, so opening it builds nothing (mounting it on the
+          click made one long frame just as the swing started) */}
+      {WIPES.map((c, j) => (
+          <div key={c} ref={(el) => { wipeRefs.current[j] = el; }} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 h-0 w-0 will-change-transform" style={{ background: c, zIndex: 55 + j, visibility: shown ? undefined : "hidden" }} />
         ))}
-      {shown && (
+      {(
         <div
           ref={panelRef}
           id="site-menu"
           role="dialog"
           aria-modal="true"
           aria-label="Menu"
+          style={{ visibility: shown ? undefined : "hidden" }}
           className="on-dark fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-ink text-paper [clip-path:polygon(0_0,100%_0,100%_0,0_0)]"
         >
           {/* Space for the fixed wordmark and the Menu button, which stay on top of the menu */}

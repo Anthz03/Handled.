@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { smoothScroll } from "@/lib/lenis";
 
 // A thin progress rail on the right edge listing the page's sections by number (after the Awwwards reference Artem
-// Gavrysh's scene rail). The section in view is drawn longer with its name. Wide screens only; inverts against the page.
+// Gavrysh's scene rail). The section in view is drawn brighter and longer; names show on hover (so the rail never
+// covers content). Wide screens only; inverts against the page.
 export function SceneRail({ scenes }: { scenes: { id: string; n: string; label: string }[] }) {
   const [active, setActive] = useState(scenes[0]?.id);
 
@@ -36,11 +37,11 @@ export function SceneRail({ scenes }: { scenes: { id: string; n: string; label: 
                 type="button"
                 onClick={() => go(s.id)}
                 aria-current={on ? "true" : undefined}
-                className="pointer-events-auto group flex min-h-[28px] items-center gap-3 text-paper"
+                className="pointer-events-auto group relative flex min-h-[28px] items-center gap-3 text-paper"
               >
-                <span className={`index transition-opacity duration-500 ${on ? "opacity-100" : "opacity-0 group-hover:opacity-70"}`}>{s.label}</span>
+                <span className="index pointer-events-none absolute right-full mr-3 whitespace-nowrap opacity-0 transition-opacity duration-500 group-hover:opacity-80 group-focus-visible:opacity-80">{s.label}</span>
                 <span className={`index tabular-nums transition-opacity duration-500 ${on ? "opacity-100" : "opacity-50"}`}>{s.n}</span>
-                <span className={`h-px bg-paper transition-[width] duration-700 ease-[var(--ease-bounce)] ${on ? "w-10" : "w-4 opacity-50"}`} />
+                <span className={`h-px bg-paper transition-[width] duration-700 ease-[var(--ease-bounce)] ${on ? "w-8" : "w-4 opacity-50"}`} />
               </button>
             </li>
           );

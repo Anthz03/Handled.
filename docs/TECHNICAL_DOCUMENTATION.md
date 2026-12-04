@@ -28,10 +28,15 @@ STARTUP/
 | Component | Purpose |
 |---|---|
 | `SiteShell` (client) | Site navigation. Anchored Menu button (top right) and the diagonal full-screen menu; the page is transformed in place (not re-scrolled), made inert, and scroll is locked while it is open. Wraps `main` and the footer |
-| `PhoneHero` (client) | Pinned dark homepage hero; drives the phone's scroll story, the side labels, and the glide into the next section |
-| `PhoneScene` (client, lazy) | The CSS 3D phone and the phone-width sample site on its screen |
+| `WindowHero` (client) | Pinned dark homepage hero under a spotlight: a browser window on the sample café site tilts flat and grows as you scroll, the site scrolls inside it, then the window moves on with the page |
+| `SampleSiteCanvas` (client, lazy) | The sample café site at full width: painted on a canvas as a desktop page on wide screens (`lib/sampleSite.ts`), the exported phone layout as an image on narrow ones |
 | `IndexList` (client) | Big numbered rows with hairlines and a cursor-following preview (homepage Services and Work) |
 | `Statement` (client) | Sentence that lights up word by word on scroll |
+| `Steps` (client) | Homepage process cards on a drawing track |
+| `WorkGrid` (client) | Image-led project cards: wipe in, scroll drift, cursor tilt |
+| `PlanPicker` (client) | Pricing cards with a "What do you need?" picker |
+| `Faq` (client) | Accordion of owner questions, one open at a time |
+| `LiveClock` (client) | Manila time (header on wide screens, footer) |
 | `SceneRail` (client) | Fixed right-edge list of homepage sections (by `id`); marks the one crossing mid-screen and scrolls to one on click. Shown at `xl` and up |
 | `Footer` | Logo, nav, services, socials, legal links |
 | `Section.tsx` | `Eyebrow`, `SectionHeading`, `PageHeader` |

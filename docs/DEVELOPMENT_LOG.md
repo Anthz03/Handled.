@@ -263,3 +263,48 @@
 - Menu: a layered wipe. White, light grey and grey bands sweep ahead of the black menu along the same diagonal edge, each a step behind the last; reversed on close. Open 1.15s, close 1s.
 
 **Verified:** typecheck and lint pass. Scripted headless browser tour at 1440x900 and 390x844: no console errors, rail tracks sections, portrait drift moves, headings reveal. Not run: production build.
+
+## 2026-12-04: Site review fixes
+**Why:** a review of the whole site against Awwwards patterns found the section rail covering content, technical articles on an owner-facing homepage, no project images on phones, and pricing that said what it costs but not what you get.
+
+**Done**
+- Section rail: names show on hover only and sit outside the buttons' boxes, so nothing covers or blocks the content column at 1440px.
+- Homepage: Insights shows owner-facing articles only (databases and documentation stay on /insights). Team heading now "The two people building your site."
+- Work list: each row shows its preview as a thumbnail below lg (the cursor preview only exists with a mouse).
+- Pricing cards list the first three included items; the intro adds that a one-page site is usually live in one to two weeks (from the FAQ).
+- Motion: mono section labels decode once in view (`DecodeText`); founder portraits, article covers and the work thumbnails wipe in along the menu's diagonal with a light grey band ahead (`WipeReveal`); the footer wordmark rises letter by letter (`RiseLetters`). All off under reduced motion.
+
+**Verified:** typecheck and lint pass. Headless browser at 1440x900 and 390x844: no console errors, rail clear of the content column, label decode captured mid-animation, thumbnails, pricing lists and footer checked by screenshot. Not run: production build.
+
+**Open:** proof (client results, quotes) needs real material from the founders.
+
+## 2026-12-04: Moderate homepage redesign
+**Why:** a comparison with 18 Awwwards-listed studio and agency sites close to our business (The Web Alchemist, Tovmach, Free Agency, Eightythree, MISC, Deco Code, Expand, ad.boutique, Shortscut, Nelty, JanesHaus, Program, Piyon, Propagande, Garcy, Kiss, Zapiens, Wix Studio for agencies). They show price and timeline up front, keep one action always in reach, vary section layouts, lead their work with images, and answer owners' questions on the homepage. Ours did none of these. The menu stays as it is.
+
+**Done**
+- Header: a yellow "Free preview" pill beside Menu, shown once the first screen is passed (the hero has its own button); Manila's live time beside the wordmark on wide screens and in the footer (`LiveClock`).
+- Hero: "From ₱8,000 · live in 1–2 weeks" under the promise.
+- How it works: three step cards on a track that draws across as it comes into view, each dot lighting up in turn (`Steps`).
+- The offer in numbers: ₱0 preview, 50% down only after you like it, 1–2 weeks to launch, 30 days of free fixes (counters).
+- Work: three image-led cards that wipe in, drift on scroll and tilt toward the cursor (`WorkGrid`), replacing the text rows.
+- Pricing: a "What do you need?" picker that highlights the plan that fits (`PlanPicker`).
+- Questions: a new FAQ accordion with six owner questions, answered from the pricing terms (`Faq`). Insights is now section 08.
+
+**Verified:** typecheck and lint pass. Headless browser at 1440x900 and 390x844: no console errors; hero, steps, facts, work, pricing picker (click) and FAQ (click) checked by screenshot. Not run: production build.
+
+**Open:** client results and quotes for proof; real project screenshots in place of the drawn previews.
+
+## 2026-12-04: Window hero
+**Why:** the owner disliked the phone hero's direction. After trying a 3D laptop again and weighing the options (3D parallax, motion graphics, cursor effects, storyboard scrubbing, scroll-linked transforms): our visitors are mostly owners on mid-range Android phones arriving from social links, so WebGL is heavy for them and device demos are common on agency sites; cursor effects miss phones; motion graphics do not show the product; frame sequences need footage we do not have. Scroll-linked transforms on the real sample site are the smoothest on cheap phones, download nothing extra and show what we sell. A full-screen takeover was tried and dropped (too much); the window stops short of the edges.
+
+**Done**
+- `WindowHero` replaces `PhoneHero` and `PhoneScene`. The browser window starts under the headline leaning back, rises, straightens and grows to most of the screen, the café site scrolls inside it, then the pin lets go and the next section follows in the normal flow.
+- `SampleSiteCanvas`: the café site painted as a desktop page on wide screens (no download), the phone export on narrow ones. `sampleSite.ts` paints the desktop page again.
+- The story is 200svh. "Skip the intro" jumps to the end of it.
+- The spotlight starts on the headline and follows the window; at first only a sliver of the window shows. The window turns from facing left to facing right across the story. The scroll spring is light (stiffness 260, damping 40) and the site scroll eases in and out.
+- Fix: closing the menu at the top of the page no longer leaves the hero mid-animation. The menu turns and zooms the page, and the pin read that transformed box; it now reads layout positions (`usePinProgress`).
+- Fix: opening the menu after a flick back to the top no longer freezes the page partway; a smooth scroll still gliding is landed first.
+- Menu speed: opening it dropped frames. Lenis rewrote `<html>`'s class on every stop and start, restyling all ~1,800 elements in one frame; it now keeps its first class (`SmoothScroll`), which also removes a hitch as each scroll begins. The wipe bands move as turned blocks instead of animated clip paths, the page behind is no longer clipped, the menu stays mounted (hidden) instead of being built on the click, and `inert` is set once the swing ends. The hero's beams use gradients instead of blur and its vignette is smaller. Opening at 4x CPU slowdown, dev build: longest frame about 300ms down to 80–100ms, about 45 up to 57 fps.
+- Fix: a dark strip across the top of the hero on load. The soft pin eased the stage in from 67px down, which a pin at the very top of the page does not need; `usePinProgress` skips the ease in there.
+
+**Verified:** typecheck and lint pass. Headless browser at 1440x900 and 390x844: no console errors (a hydration mismatch found on the way was fixed by keeping sizes in CSS units); the story checked by screenshot at eight points. Production build passes (menu open at 4x CPU slowdown: about 38ms of main-thread work). Not run: real phones.

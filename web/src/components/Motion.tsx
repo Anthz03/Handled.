@@ -114,7 +114,7 @@ export function ScrollProgress() {
 }
 
 /** Counts up to a number when visible. */
-export function CountUp({ to, className }: { to: number; className?: string }) {
+export function CountUp({ to, className, pad = true }: { to: number; className?: string; pad?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
   const reduce = useReducedMotion();
@@ -124,7 +124,7 @@ export function CountUp({ to, className }: { to: number; className?: string }) {
     const c = animate(0, to, { duration: 1.4, ease, onUpdate: (n) => setV(Math.round(n)) });
     return () => c.stop();
   }, [inView, to, reduce]);
-  return <span ref={ref} className={className}>{String(v).padStart(2, "0")}</span>;
+  return <span ref={ref} className={className}>{pad ? String(v).padStart(2, "0") : v}</span>;
 }
 
 /** Card wrapper with cursor-following spotlight glow. */
@@ -140,5 +140,65 @@ export function Spotlight({ children, className = "" }: { children: React.ReactN
     >
       {children}
     </div>
+  );
+}
+
+const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+/** Mono label that decodes left to right, terminal style, the first time it is fully in view (~0.6s). */
+export function DecodeText({ text }: { text: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const reduce = useReducedMotion();
+  const inView = useInView(ref, { once: true, amount: 1 });
+  const [shown, setShown] = useState(text);
+  useEffect(() => {
+    if (!inView || reduce) return;
+    const start = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - start) / 600);
+      const fixed = Math.floor(k * text.length);
+      setShown([...text].map((c, i) => (i < fixed || c === " " ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)])).join(""));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, reduce, text]);
+  return (
+    <span ref={ref}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">{shown}</span>
+    </span>
+  );
+}
+
+// The menu's diagonal edge (sloping down to the right), as a clip-path: above the box when hidden, below it when shown
+const WIPE_HIDE = "polygon(0% 0%, 100% 0%, 100% 0%, 0% -16%)";
+const WIPE_SHOW = "polygon(0% 0%, 100% 0%, 100% 116%, 0% 100%)";
+/** Uncovers its children along the menu's diagonal, a light grey band running just ahead (as in the menu wipe). */
+export function WipeReveal({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  const reduce = useReducedMotion();
+  if (reduce) return <div className={className}>{children}</div>;
+  const t = (delay: number) => ({ duration: 1.1, delay, ease: [0.76, 0, 0.24, 1] as const });
+  return (
+    <motion.div className={className} initial="hide" whileInView="show" viewport={{ once: true, amount: 0.25 }}>
+      <motion.div aria-hidden="true" className="absolute inset-0 bg-alu-200" variants={{ hide: { clipPath: WIPE_HIDE }, show: { clipPath: WIPE_SHOW, transition: t(0) } }} />
+      <motion.div className="absolute inset-0" variants={{ hide: { clipPath: WIPE_HIDE }, show: { clipPath: WIPE_SHOW, transition: t(0.14) } }}>
+        {children}
+      </motion.div>
+    </motion.div>
+  );
+}
+
+/** Letters that rise into place one after another, once in view (the footer wordmark). */
+export function RiseLetters({ text }: { text: string }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.span className="inline-block" initial={reduce ? false : "hide"} whileInView="show" viewport={{ once: true, amount: 0.4 }}>
+      {[...text].map((c, i) => (
+        <motion.span key={i} className="inline-block" variants={{ hide: { y: "45%", opacity: 0 }, show: { y: 0, opacity: 1, transition: { duration: 1.2, delay: i * 0.06, ease } } }}>
+          {c}
+        </motion.span>
+      ))}
+    </motion.span>
   );
 }

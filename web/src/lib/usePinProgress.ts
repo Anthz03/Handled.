@@ -15,6 +15,14 @@ const ramp = (q: number, a: number) => {
   return q < a ? ((q * q) / (2 * a)) * s : q > 1 - a ? 1 - ((1 - q) ** 2 / (2 * a)) * s : (q - a / 2) * s;
 };
 
+// The element's top in the page from layout, not getBoundingClientRect: the open menu turns and zooms the whole page,
+// and a measured (transformed) box would move the story while it animates, then snap back when it closes
+const pageTop = (el: HTMLElement) => {
+  let y = 0;
+  for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+  return y;
+};
+
 // `stage` is the sticky child; when it is taller than the screen, the pin lasts section height minus stage height.
 // `release`: how long the soft pin eases out as it lets go, as a fraction of the screen height (it eases in over 0.3).
 export function usePinProgress(ref: RefObject<HTMLElement | null>, still = 1, stage?: RefObject<HTMLElement | null>, release = 0.3) {
@@ -31,17 +39,20 @@ export function usePinProgress(ref: RefObject<HTMLElement | null>, still = 1, st
     const update = () => {
       const el = ref.current;
       if (!el) return;
-      const r = el.getBoundingClientRect();
+      const at = pageTop(el);
+      const r = { top: at - window.scrollY, height: el.offsetHeight };
       const vh = window.innerHeight;
       const E = 0.3 * vh;
+      // A pin at the very top of the page is already in place: no ease in (it would push the stage down on load)
+      const Ein = at < 1 ? 0 : E;
       const F = release * vh;
       const stageH = Math.max(vh, stage?.current?.offsetHeight ?? vh);
       const range = r.height - stageH;
-      const span = range + 2 * E;
+      const span = range + Ein + E;
       geo.current = { E, span, range, vh, stageH };
       top.set(r.top);
-      lift.set(softPin(r.top, range + r.top, E, F));
-      p.set(ramp(clamp((E - r.top) / span), Math.min(0.5, (2 * E) / span)));
+      lift.set(softPin(r.top, range + r.top, Ein, F));
+      p.set(ramp(clamp((Ein - r.top) / span), Math.min(0.5, (Ein + E) / span)));
     };
     update();
     const offLenis = smoothScroll.lenis?.on("scroll", update);
