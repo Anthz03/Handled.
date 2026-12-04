@@ -1,11 +1,11 @@
-import { SplitWords, Reveal } from "./Motion";
+import { DecodeText, SplitWords, Reveal } from "./Motion";
 
 // Mono index label, as in the menu: [01] SERVICES
 export function Index({ n, label, className = "" }: { n?: string; label: string; className?: string }) {
   return (
     <p className={`index ${className}`}>
       {n && <span className="mr-3 opacity-60">[{n}]</span>}
-      {label}
+      <DecodeText text={label} />
     </p>
   );
 }

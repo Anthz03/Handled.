@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { hasEmail, nav, site } from "@/lib/site";
 import { services } from "@/lib/data";
+import { RiseLetters } from "./Motion";
+import { LiveClock } from "./LiveClock";
 
 // Dark, quiet footer: mono index columns, a hairline meta row, and the wordmark set very large and very faint.
 export function Footer() {
@@ -27,12 +29,13 @@ export function Footer() {
         </div>
       </div>
       <p aria-hidden="true" className="mt-20 select-none text-center font-display text-[17vw] font-extrabold leading-[0.78] tracking-[-0.05em] text-paper/[0.06]">
-        {site.shortName.toLowerCase()}.
+        <RiseLetters text={`${site.shortName.toLowerCase()}.`} />
       </p>
       <div className="border-t border-paper/10">
         <div className="container-x flex flex-col gap-3 py-6 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {site.name.replace(/\.$/, "")} · {site.location}</p>
-          <div className="flex gap-6">
+          <div className="flex items-center gap-6">
+            <LiveClock className="index text-mist" />
             <Link href="/privacy" className="hover:text-paper">Privacy</Link>
             <Link href="/terms" className="hover:text-paper">Terms</Link>
           </div>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Post } from "@/lib/data";
 import { formatDate, postAuthor } from "@/lib/data";
+import { WipeReveal } from "./Motion";
 
 // Generated covers in brand colours. Each category gets its own geometric motif.
 const motifs: Record<string, { bg: string; shape: React.ReactNode }> = {
@@ -26,7 +27,7 @@ export function PostCover({ p, className = "" }: { p: Post; className?: string }
 export function PostCard({ p }: { p: Post }) {
   return (
     <Link href={`/insights/${p.slug}`} className="group flex h-full flex-col">
-      <div className="overflow-hidden rounded-2xl"><PostCover p={p} className="aspect-[16/10]" /></div>
+      <div className="relative aspect-[16/10] overflow-hidden rounded-2xl"><WipeReveal className="absolute inset-0"><PostCover p={p} className="h-full" /></WipeReveal></div>
       <div className="flex flex-1 flex-col pt-5">
         <p className="index text-steel">{formatDate(p.date)} · {postAuthor}</p>
         <h3 className="mt-3 text-xl font-extrabold leading-snug text-navy decoration-1 underline-offset-[6px] group-hover:underline">{p.title}</h3>

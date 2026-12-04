@@ -37,8 +37,12 @@ Four rounded squares in a 2×2 grid forming a "C": the top-left block and connec
 - `Reveal`: fade and rise once in view. `Stagger` / `StaggerItem`: staggered children.
 - `SplitWords`: word-by-word masked headline reveal (page headers on load; section headings with `inView`, once they scroll in).
 - `ParallaxFrame amount={n}`: an image drifts inside its clipped frame on scroll (founder portraits).
-- `SceneRail` (separate file): numbered section rail on the right edge, wide screens only.
-- Hero: a spotlight that darkens the stage around the phone, a warm glow and two soft light beams come up behind the phone as it wakes; the open phone leans slightly toward the cursor (fine pointers only), turns slowly across the preview, sways when idle, and can be dragged to turn.
+- `SceneRail` (separate file): numbered section rail on the right edge, wide screens only; names on hover.
+- `DecodeText`: mono labels decode letter by letter once in view (used by `Index`).
+- `WipeReveal`: images uncover along the menu's diagonal, a light grey band ahead (portraits, article covers, work thumbnails).
+- `RiseLetters`: the footer wordmark rises letter by letter.
+- Homepage rhythm: sections alternate between hairline lists, cards (steps, work), a numbers band and an accordion, so no two neighbours share a layout. One yellow action (Free preview) stays in the header once the hero is passed.
+- Hero: a browser window on the sample café site, on a dark stage under a spotlight (warm glow, two soft beams). The spotlight starts on the headline and follows the window to the middle as you scroll. The window starts at the bottom of the screen, leaning back 24°, with only its browser bar and the café's nav showing, to invite the scroll; scrolling raises it, straightens it and grows it to most of the screen (never all of it), then the café site scrolls inside it and the window moves on with the page. Across the whole story it turns from facing left to facing right (as the old projects phone did), eased at both ends. The spotlight fades back to plain ink before the next section so there is no seam. Only transform and opacity animate.
 - `Parallax speed={n}`: scroll-linked vertical drift.
 - `CountUp`, `Spotlight` (cursor glow), `ScrollProgress`.
 - Easing: `[0.22, 1, 0.36, 1]`, 0.5–1s. Everything is disabled under `prefers-reduced-motion`.
