@@ -2,7 +2,6 @@ import Link from "next/link";
 import { hasEmail, nav, site } from "@/lib/site";
 import { services } from "@/lib/data";
 import { CutText } from "./Motion";
-import { LiveClock } from "./LiveClock";
 
 // Dark, quiet footer: mono index columns, a hairline meta row, and the wordmark set very large, sliced on the cut.
 export function Footer() {
@@ -35,7 +34,6 @@ export function Footer() {
         <div className="container-x flex flex-col gap-3 py-6 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {site.name.replace(/\.$/, "")} · {site.location}</p>
           <div className="flex items-center gap-6">
-            <LiveClock className="index text-mist" />
             <Link href="/privacy" className="hover:text-paper">Privacy</Link>
             <Link href="/terms" className="hover:text-paper">Terms</Link>
           </div>

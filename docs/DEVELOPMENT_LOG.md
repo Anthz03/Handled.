@@ -136,6 +136,9 @@
 
 **Verified:** typecheck and lint pass; screenshots of the open laptop at the top, middle and end of the page scroll.
 
+## 2026-11-27: Promo video
+- Added `video/`: a Remotion project that renders a ~62s motion graphics promo (story opening, services, free preview, prices, AI add-on, end card) with an ElevenLabs voiceover, Scribe-timed captions and ElevenLabs SFX. See `video/README.md`.
+
 ## 2026-11-29: Real founder profiles
 **Done**
 - Added both founders' details to `founders` in `web/src/lib/data.ts`: Jed Lawrence Engbino (Co-Founder / Technical Lead) and Kyle Anthony Magalona (Co-Founder / Solutions Lead). Bios, skills, and background come only from each founder's LinkedIn profile. Current projects and activities are deliberately left out.

@@ -7,7 +7,7 @@ import { DemoBadge } from "./DemoBadge";
 export function ProjectCard({ p, large }: { p: Project; large?: boolean }) {
   return (
     <Link href={`/projects/${p.slug}`} className="group flex h-full flex-col">
-      <MockupPanel type={p.mock} className={`rounded-2xl ${large ? "aspect-[16/11]" : "aspect-[16/10]"}`} />
+      <MockupPanel type={p.mock} image={p.image} className={`rounded-2xl ${large && !p.image ? "aspect-[16/11]" : "aspect-[16/10]"}`} />
       <div className="flex flex-1 flex-col pt-6">
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-sm text-slate">{p.category}</span>

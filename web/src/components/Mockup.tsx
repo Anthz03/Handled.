@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Project } from "@/lib/data";
 
 // Code-drawn UI previews for concept projects. Greys only, with one sand element each.
@@ -154,7 +155,14 @@ export function Mockup({ type }: { type: Project["mock"] }) {
   }
 }
 
-export function MockupPanel({ type, className = "" }: { type: Project["mock"]; className?: string }) {
+export function MockupPanel({ type, image, className = "" }: { type: Project["mock"]; image?: string; className?: string }) {
+  // Screenshots fill the whole panel, cropped from the top left; only the drawn mocks sit on the padded backdrop.
+  if (image)
+    return (
+      <div aria-hidden="true" className={`relative overflow-hidden ${className}`}>
+        <Image src={image} alt="" fill sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover object-top" />
+      </div>
+    );
   return (
     // Decorative illustration (not a screenshot): hidden from screen readers, the card around it names the project
     <div aria-hidden="true" className={`relative flex items-center overflow-hidden bg-navy p-6 md:p-8 on-dark ${className}`}>

@@ -56,11 +56,16 @@ function Card({ p, big }: { p: Project; big: boolean }) {
     >
       <motion.div style={{ y: hold }}>
       <div className="[perspective:1400px]">
-        <motion.div style={reduce ? undefined : { rotateX: rx, rotateY: ry }} className="relative overflow-hidden aspect-[4/3] rounded-2xl md:rounded-bl-[6rem] transition-[border-radius] duration-1000 ease-[var(--ease-jelly)] md:group-hover:rounded-bl-[28px]">
+        <motion.div style={reduce ? undefined : { rotateX: rx, rotateY: ry }} className={`relative overflow-hidden ${p.image ? "aspect-[16/10]" : "aspect-[4/3]"} rounded-2xl md:rounded-bl-[6rem] transition-[border-radius] duration-1000 ease-[var(--ease-jelly)] md:group-hover:rounded-bl-[28px]`}>
           <WipeReveal className="absolute inset-0">
-            <ParallaxFrame className="absolute inset-0" amount={0.06}>
-              <MockupPanel type={p.mock} className="h-full justify-center bg-steel! px-[11%]!" />
-            </ParallaxFrame>
+            {/* Screenshots skip the drift and zoom so the whole 16:10 capture stays in frame */}
+            {p.image ? (
+              <MockupPanel type={p.mock} image={p.image} className="h-full" />
+            ) : (
+              <ParallaxFrame className="absolute inset-0" amount={0.06}>
+                <MockupPanel type={p.mock} className="h-full justify-center bg-steel! px-[11%]!" />
+              </ParallaxFrame>
+            )}
           </WipeReveal>
           <span className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-ink text-paper transition-colors duration-500 ease-[var(--ease-bounce)] group-hover:bg-sand group-hover:text-ink">
             <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
