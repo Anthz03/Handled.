@@ -162,7 +162,7 @@ export type Project = {
   services: string[]; // service slugs
   kind: ProjectKind;
   image?: string; // screenshot in public/; without one the card shows the drawn mock
-  screens?: { src: string; label: string }[]; // page gallery on the detail page, captured with made-up data
+  videos?: { src: string; label: string }[]; // recordings in the detail page's main frame (systems use made-up data)
   credit?: string; // who built it and in what context; team projects say so
   link?: { href: string; label: string };
 };
@@ -180,6 +180,7 @@ export const projects: Project[] = [
   {
     slug: "heron-freight-website",
     image: "/projects/heron-freight.webp",
+    videos: [{ src: "/projects/heron-walkthrough.mp4", label: "Overview" }],
     title: "Heron Freight Corporate Website",
     category: "Website Development",
     tags: ["Website Development", "UI/UX Design"],
@@ -199,6 +200,11 @@ export const projects: Project[] = [
   {
     slug: "one-optics-clinic",
     image: "/projects/one-optics.webp",
+    videos: [
+      { src: "/projects/optics-walkthrough.mp4", label: "Overview" },
+      { src: "/projects/optics-order-walkthrough.mp4", label: "Ordering" },
+      { src: "/projects/optics-admin-walkthrough.mp4", label: "Admin side" },
+    ],
     title: "One Optics Clinic Booking Platform",
     category: "UI/UX Design",
     tags: ["UI/UX Design", "Website Development", "System Development"],
@@ -218,14 +224,7 @@ export const projects: Project[] = [
   {
     slug: "barangay-management-system",
     image: "/projects/barangay-dashboard.webp",
-    screens: [
-      { src: "/projects/barangay-dashboard.webp", label: "Dashboard" },
-      { src: "/projects/barangay-residents.webp", label: "Resident records" },
-      { src: "/projects/barangay-households.webp", label: "Households" },
-      { src: "/projects/barangay-schedule.webp", label: "Scheduling" },
-      { src: "/projects/barangay-reports.webp", label: "Reports" },
-      { src: "/projects/barangay-announcements.webp", label: "News and announcements" },
-    ],
+    videos: [{ src: "/projects/barangay-walkthrough.mp4", label: "Walkthrough" }],
     title: "Barangay Management System",
     category: "System Development",
     tags: ["System Development", "Database Design"],
