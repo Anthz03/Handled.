@@ -8,11 +8,16 @@ export const site = {
   altTagline: "We build it. You run your business.",
   description:
     "Handled. builds websites, booking and ordering systems, and simple automations for local businesses in Metro Manila. We design a free preview of your site first, so you see it before you pay.",
-  url: "https://handled.vercel.app", // [PLACEHOLDER] set to the real Vercel address once deployed
-  email: "hello@example.com", // [PLACEHOLDER]
-  phone: "+63 900 000 0000", // [PLACEHOLDER]
-  location: "Manila, Philippines", // [PLACEHOLDER] adjust as needed
-  hours: "Monday to Friday, 9:00 AM – 6:00 PM (PHT)", // [PLACEHOLDER]
+  url: "https://handled-rosy.vercel.app",
+  email: "kyleanthiny7@gmail.com", // main contact: header, footer, privacy, terms
+  phone: "+63 920 946 9837",
+  location: "Vito Cruz, Taft Avenue, Manila",
+  hours: "Anytime",
+  // Both founders, listed on the contact page
+  contacts: [
+    { name: "Kyle Anthony T. Magalona", email: "kyleanthiny7@gmail.com", phone: "+63 920 946 9837" },
+    { name: "Jed Lawrence Engbino", email: "jedlawrence.engbino@gmail.com", phone: "+63 949 825 3671" },
+  ],
   socials: {
     facebook: "#", // [PLACEHOLDER]
     linkedin: "#", // [PLACEHOLDER]
