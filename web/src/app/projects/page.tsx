@@ -18,6 +18,7 @@ export default function Projects() {
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
           Each project is labeled: client project, prototype, course project, or concept. Team projects credit what we built.
         </p>
+        <h2 className="sr-only">All projects</h2>
         <ProjectFilter />
       </section>
       <CTA title="Have a similar project in mind?" label="Get my free preview" />

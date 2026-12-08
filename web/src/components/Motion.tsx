@@ -1,6 +1,7 @@
 "use client";
-import { motion, useReducedMotion, useScroll, useSpring, useTransform, useInView, useMotionValue, animate, type MotionValue } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform, useInView, useMotionValue, animate, type MotionValue } from "framer-motion";
 import { useEffect, useRef } from "react";
+import { flow } from "./Liquid";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -49,12 +50,20 @@ export function StaggerItem({ children, className, as = "div" }: { children: Rea
   );
 }
 
+// The cut as a ripple on the 8° line, running half a width past each side so no glyph is clipped
+const ripple = (side: 1 | -1) => Array.from({ length: 33 }, (_, i) => {
+  const x = -50 + i * 6.25;
+  return `${x}% calc(50% + ${(0.1405 * (x - 50) + 0.9 * Math.sin((x / 50) * Math.PI)).toFixed(2)}cqw ${side < 0 ? "-" : "+"} var(--kerf, -.5px))`;
+});
+const CUT_TOP = `polygon(-50% calc(-50% - 30cqw), 150% calc(-50% - 30cqw), ${ripple(-1).reverse().join(", ")})`;
+const CUT_BOTTOM = `polygon(${ripple(1).join(", ")}, 150% calc(150% + 30cqw), -50% calc(150% + 30cqw))`;
+
 /**
  * Headline sliced along the menu's 8° diagonal. Its halves start apart, slide along the cut and lock, on load or
  * (inView) when scrolled to; with --kerf set, a line of the cut stays visible. `split` (0 up, in % of its width) drives them apart
- * again, opening a gap across the cut as they slide, and `seam` draws the light along the cut while they are apart.
+ * again, opening a gap across the cut as they slide.
  */
-export function CutText({ children, inView = false, split, seam = false }: { children: React.ReactNode; inView?: boolean; split?: MotionValue<number>; seam?: boolean }) {
+export function CutText({ children, inView = false, split }: { children: React.ReactNode; inView?: boolean; split?: MotionValue<number> }) {
   const ref = useRef<HTMLSpanElement>(null);
   const reduce = useReducedMotion();
   const seen = useInView(ref, { once: true, amount: 0.5 });
@@ -67,16 +76,10 @@ export function CutText({ children, inView = false, split, seam = false }: { chi
   }, [inView, seen, reduce, lock]);
   const top = useTransform(() => { const s = split?.get() ?? 0, v = lock.get() + s; return `translate3d(${v}cqw, ${v * 0.1405 - s * 0.6}cqw, 0)`; });
   const bottom = useTransform(() => { const s = split?.get() ?? 0, v = lock.get() + s; return `translate3d(${-v}cqw, ${-v * 0.1405 + s * 0.6}cqw, 0)`; });
-  const light = useTransform(() => { const v = lock.get() + (split?.get() ?? 0); return Math.min(1, v / 5) * Math.max(0, 1 - v / 110); });
   return (
     <span ref={ref} className="relative block [container-type:inline-size]">
-      <motion.span className="cut-top" style={{ transform: top }}>{children}</motion.span>
-      <motion.span aria-hidden="true" className="cut-bottom" style={{ transform: bottom }}>{children}</motion.span>
-      {seam && (
-        <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 block h-px w-[220vw] -translate-x-1/2 rotate-8">
-          <motion.span style={{ opacity: light }} className="block h-full bg-[linear-gradient(90deg,transparent,var(--color-sand)_35%,var(--color-paper)_50%,var(--color-sand)_65%,transparent)]" />
-        </span>
-      )}
+      <motion.span className="cut-top" style={{ transform: top, clipPath: CUT_TOP }}>{children}</motion.span>
+      <motion.span aria-hidden="true" className="cut-bottom" style={{ transform: bottom, clipPath: CUT_BOTTOM }}>{children}</motion.span>
     </span>
   );
 }
@@ -109,13 +112,6 @@ export function ParallaxFrame({ children, className = "", amount = 0.08 }: { chi
   );
 }
 
-/** Thin brand-coloured bar at the top showing page scroll progress. */
-export function ScrollProgress() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
-  return <motion.div style={{ scaleX }} className="fixed inset-x-0 top-0 z-[70] h-[3px] origin-left bg-sand" aria-hidden="true" />;
-}
-
 /** Card wrapper with cursor-following spotlight glow. */
 export function Spotlight({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
@@ -132,10 +128,10 @@ export function Spotlight({ children, className = "" }: { children: React.ReactN
   );
 }
 
-// The menu's diagonal edge (sloping down to the right), as a clip-path: above the box when hidden, below it when shown
-const WIPE_HIDE = "polygon(0% 0%, 100% 0%, 100% 0%, 0% -16%)";
-const WIPE_SHOW = "polygon(0% 0%, 100% 0%, 100% 116%, 0% 100%)";
-/** Uncovers its children along the menu's diagonal, a light grey band running just ahead (as in the menu wipe). */
+// A wavy front on the menu's slope: above the box when hidden, below it when shown, its wave turning over on the way
+const WIPE_HIDE = flow(-24, 9);
+const WIPE_SHOW = flow(110, -9);
+/** Pours its children in on the menu's slope, a light grey layer running just ahead (as in the menu wipe). */
 export function WipeReveal({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   const reduce = useReducedMotion();
   if (reduce) return <div className={className}>{children}</div>;

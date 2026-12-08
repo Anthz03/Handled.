@@ -1,6 +1,7 @@
 import { Button } from "@/components/Button";
 import { WindowHero } from "@/components/WindowHero";
 import { SectionHeading } from "@/components/Section";
+import { Edge } from "@/components/Liquid";
 import { CTA } from "@/components/CTA";
 import { FounderCard } from "@/components/FounderCard";
 import { PostCard } from "@/components/PostCard";
@@ -118,7 +119,9 @@ export default function Home() {
       </section>
 
       {/* Work */}
-      <section id="work" className="cut-y bg-ink pb-[calc(var(--cut)+4rem)] pt-[calc(var(--cut)*0.6+5rem)] text-paper on-dark">
+      <section id="work" className="relative bg-ink pb-[calc(var(--cut)+4rem)] pt-[calc(var(--cut)*0.6+5rem)] text-paper on-dark">
+        <Edge at="top" />
+        <Edge at="bottom" />
         <div className="container-x">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <SectionHeading light title="Things we've built, each one labeled." body="Client work, prototypes and course projects. We say which is which." />

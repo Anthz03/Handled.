@@ -5,6 +5,7 @@ import { Reveal, CutText, Stagger, StaggerItem } from "@/components/Motion";
 import { Button } from "@/components/Button";
 import { ServiceIcon } from "@/components/ServiceIcon";
 import { ProjectCard } from "@/components/ProjectCard";
+import { Edge } from "@/components/Liquid";
 import { CTA } from "@/components/CTA";
 import { getService, projects, services } from "@/lib/data";
 
@@ -42,8 +43,8 @@ export default async function ServiceDetail({ params }: Props) {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-ink text-paper on-dark">
-        <div className="container-x relative pb-20 pt-32 md:pb-28 md:pt-40">
+      <section className="relative overflow-x-clip bg-ink text-paper on-dark">
+        <div className="container-x relative pb-[calc(var(--cut)+3rem)] pt-32 md:pt-40">
           <div className="flex items-center gap-4">
             <span className="grid h-12 w-12 place-items-center rounded-2xl border border-paper/20 text-paper"><ServiceIcon icon={s.icon} /></span>
           </div>
@@ -53,6 +54,7 @@ export default async function ServiceDetail({ params }: Props) {
             <div className="mt-10"><Button href={`/start-project?service=${s.slug}`}>Get my free preview</Button></div>
           </Reveal>
         </div>
+        <Edge at="bottom" />
       </section>
 
       <section className="container-x py-20">

@@ -40,7 +40,7 @@ export function SceneRail({ scenes }: { scenes: { id: string; label: string }[] 
                 className="pointer-events-auto group relative flex min-h-[28px] items-center gap-3 text-paper"
               >
                 <span className="pointer-events-none absolute text-sm font-semibold right-full mr-3 whitespace-nowrap opacity-0 transition-opacity duration-500 group-hover:opacity-80 group-focus-visible:opacity-80">{s.label}</span>
-                <span className={`h-px rotate-8 bg-paper transition-[width] duration-700 ease-[var(--ease-bounce)] ${on ? "w-9" : "w-4 opacity-50"}`} />
+                <span className={`h-[3px] rounded-full bg-paper transition-[width] duration-700 ease-[var(--ease-bounce)] ${on ? "w-9" : "w-4 opacity-50"}`} />
               </button>
             </li>
           );

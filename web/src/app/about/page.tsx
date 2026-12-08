@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader, SectionHeading } from "@/components/Section";
+import { Edge } from "@/components/Liquid";
 import { CTA } from "@/components/CTA";
 import { values } from "@/lib/data";
 import { Reveal, Stagger, StaggerItem } from "@/components/Motion";
@@ -32,12 +33,12 @@ export default function About() {
       <section className="border-t border-ink/15 py-28">
         <div className="container-x">
           <SectionHeading title="Why we do this." />
-          <Stagger className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-ink/15 bg-ink/15 md:grid-cols-2">
-            <StaggerItem className="h-full bg-paper p-10 md:p-12">
+          <Stagger className="mt-14 grid gap-4 md:grid-cols-2">
+            <StaggerItem className="h-full rounded-2xl border border-ink/15 p-10 md:p-12">
               <p className="index text-steel">Mission</p>
               <p className="mt-8 font-display text-3xl font-extrabold leading-tight tracking-tight text-navy">To give individuals and businesses accessible, practical, and thoughtfully developed technology solutions.</p>
             </StaggerItem>
-            <StaggerItem className="h-full bg-ink p-10 text-paper md:p-12 on-dark">
+            <StaggerItem className="h-full rounded-2xl bg-ink p-10 text-paper md:p-12 on-dark">
               <p className="index text-mist">Vision</p>
               <p className="mt-8 font-display text-3xl font-extrabold leading-tight tracking-tight">To become a trusted technology consulting partner recognized for delivering meaningful digital solutions and helping businesses adapt and grow through innovation.</p>
             </StaggerItem>
@@ -59,7 +60,9 @@ export default function About() {
         </Stagger>
       </section>
 
-      <section className="bg-ink py-28 text-paper on-dark">
+      <section className="relative bg-ink py-[calc(var(--cut)+4rem)] text-paper on-dark">
+        <Edge at="top" />
+        <Edge at="bottom" />
         <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.3fr]">
           <SectionHeading light title="Understand first. Build second." />
           <Reveal delay={0.1}><p className="text-xl leading-relaxed text-mist">

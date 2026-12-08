@@ -1,3 +1,4 @@
+import { Edge } from "./Liquid";
 import { CutText, Reveal } from "./Motion";
 
 export function SectionHeading({ title, body, center, light }: { title: string; body?: string; center?: boolean; light?: boolean }) {
@@ -9,10 +10,10 @@ export function SectionHeading({ title, body, center, light }: { title: string; 
   );
 }
 
-// Inner page top: charcoal, its lower edge on the menu's diagonal
+// Inner page top: charcoal, its lower edge a liquid surface on the menu's slope
 export function PageHeader({ title, body }: { title: string; body?: string }) {
   return (
-    <section className="cut-b relative overflow-hidden bg-ink text-paper on-dark">
+    <section className="relative overflow-x-clip bg-ink text-paper on-dark">
       <div className="container-x relative pb-[calc(var(--cut)+3rem)] pt-32 md:pt-40">
         <h1 className="display-xl max-w-5xl"><CutText>{title}</CutText></h1>
         {body && (
@@ -21,6 +22,7 @@ export function PageHeader({ title, body }: { title: string; body?: string }) {
           </Reveal>
         )}
       </div>
+      <Edge at="bottom" />
     </section>
   );
 }

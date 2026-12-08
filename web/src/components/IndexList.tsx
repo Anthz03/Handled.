@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, useVelocity } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -12,6 +12,11 @@ export function IndexList({ items, light }: { items: IndexItem[]; light?: boolea
   const [active, setActive] = useState<number | null>(null);
   const y = useMotionValue(0);
   const sy = useSpring(y, { stiffness: 260, damping: 30, mass: 0.6 });
+  // The preview stretches as it moves, like a drop, and settles round
+  const reduce = useReducedMotion();
+  const speed = useVelocity(sy);
+  const stretch = useTransform(speed, (v) => (reduce ? 0 : Math.min(Math.abs(v) / 8000, 0.16)));
+  const scaleY = useTransform(stretch, (v) => 1 + v), scaleX = useTransform(stretch, (v) => 1 - v * 0.7);
   const line = light ? "border-paper/10" : "border-ink/15";
   // A still cursor over a scrolling page sends no leave event, so hide the preview on any scroll
   useEffect(() => {
@@ -51,10 +56,10 @@ export function IndexList({ items, light }: { items: IndexItem[]; light?: boolea
       {/* Cursor preview */}
       <motion.div
         aria-hidden="true"
-        style={{ y: sy }}
+        style={{ y: sy, scaleX, scaleY }}
         animate={{ opacity: active === null ? 0 : 1, scale: active === null ? 0.92 : 1 }}
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        className="pointer-events-none absolute left-[60%] top-0 z-10 hidden h-64 w-[22rem] -translate-y-1/2 overflow-hidden [clip-path:polygon(0_0,100%_20%,100%_100%,0_80%)] lg:block"
+        className="pointer-events-none absolute left-[60%] top-0 z-10 hidden h-64 w-[22rem] -translate-y-1/2 overflow-hidden rounded-[3.5rem] lg:block"
       >
         {items.map((it, i) => (
           <motion.div key={it.href} className="absolute inset-0" animate={{ opacity: active === i ? 1 : 0 }} transition={{ duration: 0.25 }}>

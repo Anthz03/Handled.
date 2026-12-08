@@ -15,10 +15,10 @@ export default function Pricing() {
     <>
       <PageHeader title="Clear prices. Free preview first." body="No surprise quotes. Pick a starting point, see your free homepage preview, then decide." />
       <section className="container-x py-24">
-        <Stagger className="grid gap-px overflow-hidden rounded-2xl border border-ink/15 bg-ink/15 lg:grid-cols-3">
+        <Stagger className="grid gap-4 lg:grid-cols-3">
           {packages.map((p) => (
             <StaggerItem key={p.name} className="h-full">
-              <article className={`flex h-full flex-col p-8 md:p-10 ${p.featured ? "bg-ink text-paper on-dark" : "bg-paper"}`}>
+              <article className={`flex h-full flex-col rounded-2xl border border-ink/15 p-8 md:p-10 ${p.featured ? "bg-ink text-paper on-dark" : "bg-paper"}`}>
                 <p className={`index ${p.featured ? "text-mist" : "text-steel"}`}>{p.name}</p>
                 <p className="mt-10">
                   <span className={`text-sm ${p.featured ? "text-mist" : "text-slate"}`}>from </span>

@@ -18,6 +18,12 @@ export default function Contact() {
     { icon: MapPin, label: "Location", value: site.location },
     { icon: Clock, label: "Operating hours", value: site.hours },
   ];
+  // Placeholder links ("#") stay hidden, as in the footer
+  const socials = [
+    { label: "Facebook", href: site.socials.facebook },
+    { label: "LinkedIn", href: site.socials.linkedin },
+    { label: "Instagram", href: site.socials.instagram },
+  ].filter((s) => s.href && s.href !== "#");
   return (
     <>
       <PageHeader title="Let's talk." body="Questions, ideas, or just want to say hi? We usually reply within 1–2 business days." />
@@ -35,11 +41,11 @@ export default function Contact() {
             ))}
           </ul>
           <MessengerButton />
-          <div className="flex gap-4 text-sm font-semibold">
-            <a href={site.socials.facebook} className="text-brand hover:text-navy">Facebook</a>
-            <a href={site.socials.linkedin} className="text-brand hover:text-navy">LinkedIn</a>
-            <a href={site.socials.instagram} className="text-brand hover:text-navy">Instagram</a>
-          </div>
+          {socials.length > 0 && (
+            <div className="flex gap-4 text-sm font-semibold">
+              {socials.map((s) => <a key={s.label} href={s.href} className="inline-flex min-h-[44px] items-center text-brand hover:text-navy">{s.label}</a>)}
+            </div>
+          )}
           <div className="rounded-2xl bg-ink p-8 text-paper on-dark">
             <h2 className="text-lg font-bold">Want to see your site first?</h2>
             <p className="mt-2 text-sm text-white/70">Request a free homepage preview. No commitment.</p>

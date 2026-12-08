@@ -25,7 +25,7 @@ export default function Services() {
               </div>
               <h2 className="display-lg mt-6 text-navy">{s.title}</h2>
               <p className="mt-5 text-lg leading-relaxed text-slate">{s.overview}</p>
-              <div className="mt-8"><Button href={`/services/${s.slug}`} variant="secondary">Service details</Button></div>
+              <div className="mt-8"><Button href={`/services/${s.slug}`} variant="secondary">Service details<span className="sr-only">: {s.title}</span></Button></div>
             </Reveal>
             <Stagger as="ul" gap={0.06} className="grid content-start gap-3 sm:grid-cols-2">
               {s.offers.map((o) => (

@@ -32,7 +32,7 @@ SMEs, startups and entrepreneurs, corporate organizations, professionals and ind
 
 ## Scope (from `claude.md`)
 - Phase 1: Public website (branding, all public pages, responsive nav). **Done**
-- Phase 2: Multi-step inquiry form, Supabase database, file uploads, Resend emails, confirmation page.
+- Phase 2: Simple contact form, Messenger button and launch. Checklist in `PHASE_2.md`. (The original multi-step form, database and uploads are on hold.)
 - Phase 3: Admin auth, inquiry dashboard, project tracking, notes, quotations.
 - Phase 4: Blog CMS, SEO, analytics, security testing, deployment.
 

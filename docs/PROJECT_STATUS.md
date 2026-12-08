@@ -1,7 +1,7 @@
 # Project Status
 
 **Current phase:** Phase 1 complete, rebranded to Handled. (2026-11-26). Simplified Phase 2 contact form built; needs Resend credentials to send.
-**Last updated:** 2026-11-27 (playful redesign on branch `feat/playful-design`, not merged yet)
+**Last updated:** 2026-12-08 (liquid glass design on branch `feat/industrial-refinement`, not merged yet). **Next:** the checklist in `PHASE_2.md`.
 
 ## Completed
 - Next.js app scaffolded in `web/`
@@ -28,8 +28,6 @@
 - Legal review of the Privacy Policy and Terms
 
 ## Next steps
-1. Create a Resend account, set `RESEND_API_KEY` and `CONTACT_TO_EMAIL` (in `web/.env.local` and on Vercel), and send a test inquiry.
-2. Fill in the placeholders above, including the Messenger link and a shared business email.
-3. Deploy to Vercel and update `site.url`.
-4. Decide whether to rewrite the six service pages around the packages (Database, ERD, and Documentation currently remain headline services).
-5. Build the 3 mockup templates (food and drinks, appointments, general SME) outside this repo.
+1. Phase 2: work through `PHASE_2.md` (our details, Resend, permissions, real devices, Vercel).
+2. Decide whether to rewrite the six service pages around the packages (Database, ERD, and Documentation currently remain headline services).
+3. Build the 3 mockup templates (food and drinks, appointments, general SME) outside this repo.

@@ -6,6 +6,7 @@ import { Reveal, CutText, Stagger, StaggerItem } from "@/components/Motion";
 import { DemoBadge } from "@/components/DemoBadge";
 import { MockupPanel } from "@/components/Mockup";
 import { ServiceCard } from "@/components/ServiceCard";
+import { Edge } from "@/components/Liquid";
 import { CTA } from "@/components/CTA";
 import { getProject, getService, projectKindLabel, projects } from "@/lib/data";
 
@@ -27,7 +28,7 @@ export default async function ProjectDetail({ params }: Props) {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-ink text-paper on-dark">
+      <section className="relative overflow-x-clip bg-ink text-paper on-dark">
         <div className="container-x relative pb-40 pt-32 md:pb-56 md:pt-40">
           <Link href="/projects" className="group inline-flex items-center gap-1.5 index text-mist hover:text-paper">
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" /> All projects
@@ -47,6 +48,7 @@ export default async function ProjectDetail({ params }: Props) {
             )}
           </Reveal>
         </div>
+        <Edge at="bottom" />
       </section>
 
       <section className="container-x relative -mt-32 pb-16 md:-mt-44">
@@ -110,7 +112,7 @@ export default async function ProjectDetail({ params }: Props) {
                 <li key={b} className="flex items-start gap-3 text-sm text-slate"><Check className="mt-0.5 h-4 w-4 shrink-0 text-brand" /> {b}</li>
               ))}
             </ul>
-            <p className="mt-4 text-xs text-slate/80">Benefits of this type of solution, not measured results.</p>
+            <p className="mt-4 text-xs text-slate">Benefits of this type of solution, not measured results.</p>
           </div>
         </aside>
       </section>

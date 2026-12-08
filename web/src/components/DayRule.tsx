@@ -20,15 +20,15 @@ export function DayRule() {
   return (
     <div ref={ref}>
       <div aria-hidden="true" className="relative">
-        <div className={row}>{bars.map((_, i) => <span key={i} className="flex-1 -skew-x-8 bg-mist/45" />)}</div>
+        <div className={row}>{bars.map((_, i) => <span key={i} className="flex-1 rounded-full -skew-x-8 bg-mist/45" />)}</div>
         <motion.div style={reduce ? undefined : { clipPath: clip }} className={`absolute inset-0 ${row}`}>
-          {bars.map((b, i) => <span key={i} className={`flex-1 -skew-x-8 ${b}`} />)}
+          {bars.map((b, i) => <span key={i} className={`flex-1 rounded-full -skew-x-8 ${b}`} />)}
         </motion.div>
       </div>
       <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
         {parts.map((p) => (
           <li key={p.title}>
-            <h3 className="flex items-center gap-3 text-2xl font-extrabold text-navy"><span aria-hidden="true" className={`h-6 w-2 -skew-x-8 ${p.bar}`} />{p.title}</h3>
+            <h3 className="flex items-center gap-3 text-2xl font-extrabold text-navy"><span aria-hidden="true" className={`h-6 w-2 rounded-full -skew-x-8 ${p.bar}`} />{p.title}</h3>
             <p className="mt-3 font-semibold text-navy">{p.range}</p>
             <p className="mt-1 max-w-xs leading-relaxed text-slate">{p.body}</p>
           </li>

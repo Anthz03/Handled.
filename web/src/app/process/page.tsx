@@ -23,6 +23,7 @@ export default function Process() {
     <>
       <PageHeader title="A clear path from idea to launch." body="Five steps that keep every project organized, transparent, and on track." />
       <section className="container-x py-24">
+        <h2 className="sr-only">The five steps</h2>
         <ProcessTimeline details={details} />
       </section>
 

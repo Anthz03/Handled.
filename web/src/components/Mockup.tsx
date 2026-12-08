@@ -8,9 +8,9 @@ function Frame({ children }: { children: React.ReactNode }) {
         <span className="h-2 w-2 rounded-full bg-navy/20" />
         <span className="h-2 w-2 rounded-full bg-navy/20" />
         <span className="h-2 w-2 rounded-full bg-navy/20" />
-        <span className="ml-2 h-2 w-24 bg-slate/15" />
+        <span className="ml-2 h-2 w-24 rounded-full bg-slate/15" />
       </div>
-      <div className="p-3">{children}</div>
+      <div className="mock p-3">{children}</div>
     </div>
   );
 }
@@ -102,7 +102,7 @@ function Table() {
 
 function Erd() {
   const box = (t: string, x: string, y: string) => (
-    <div className="absolute w-[38%] bg-white text-[8px] ring-1 ring-slate/50" style={{ left: x, top: y }}>
+    <div className="absolute w-[38%] overflow-hidden bg-white text-[8px] ring-1 ring-slate/50" style={{ left: x, top: y }}>
       <div className="bg-navy px-1.5 py-1 font-mono font-bold text-white on-dark">{t}</div>
       <div className="space-y-1 p-1.5">{bar("80%")}{bar("60%")}{bar("70%")}</div>
     </div>

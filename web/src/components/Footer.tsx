@@ -23,7 +23,7 @@ export function Footer() {
         <FooterCol title="Services" links={services.map((s) => ({ href: `/services/${s.slug}`, label: s.title }))} />
         <div>
           {connect.length > 0 && <FooterCol title="Connect" links={connect} />}
-          <Link href="/start-project" className="mt-8 cut-fill inline-flex min-h-[48px] items-center rounded-2xl px-6 text-sm font-semibold text-ink [--b1:var(--color-sand)] [--b2:var(--color-paper)]">
+          <Link href="/start-project" className="mt-8 liquid-fill inline-flex min-h-[48px] items-center rounded-2xl px-6 text-sm font-semibold text-ink [--b1:var(--color-sand)] [--b2:var(--color-paper)]">
             Get my free preview
           </Link>
         </div>
