@@ -15,9 +15,9 @@ export function ProjectFilter() {
             key={c}
             onClick={() => setActive(c)}
             aria-pressed={active === c}
-            className={`relative rounded-full px-5 py-2.5 text-sm font-medium transition-colors active:scale-95 ${active === c ? "text-white" : "bg-soft text-navy hover:bg-slate/15"}`}
+            className={`relative min-h-[44px] rounded-2xl px-5 py-2.5 text-sm font-medium transition-colors active:scale-95 ${active === c ? "text-white" : "text-navy ring-1 ring-inset ring-ink/20 hover:ring-ink/50"}`}
           >
-            {active === c && <motion.span layoutId="filter-pill" className="absolute inset-0 rounded-full bg-navy on-dark" transition={{ type: "spring", stiffness: 400, damping: 32 }} />}
+            {active === c && <motion.span layoutId="filter-pill" className="absolute inset-0 rounded-2xl bg-navy on-dark" transition={{ type: "spring", stiffness: 400, damping: 32 }} />}
             <span className="relative">{c}</span>
           </button>
         ))}

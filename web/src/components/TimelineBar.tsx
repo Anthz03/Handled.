@@ -6,7 +6,7 @@ export function TimelineBar({ start, span, label }: { start: number; span: numbe
   const reduce = useReducedMotion();
   return (
     <motion.div
-      className="origin-left rounded-full bg-brand px-4 py-2.5 text-xs font-semibold text-on-brand"
+      className="origin-left rounded-2xl bg-brand px-4 py-2.5 text-xs font-semibold text-on-brand"
       style={{ gridColumn: `${start + 1} / span ${span}` }}
       initial={reduce ? false : { scaleX: 0, opacity: 0 }}
       whileInView={{ scaleX: 1, opacity: 1 }}

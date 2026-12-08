@@ -21,7 +21,7 @@ const details = [
 export default function Process() {
   return (
     <>
-      <PageHeader label="Process" title="A clear path from idea to launch." body="Five steps that keep every project organized, transparent, and on track." />
+      <PageHeader title="A clear path from idea to launch." body="Five steps that keep every project organized, transparent, and on track." />
       <section className="container-x py-24">
         <ProcessTimeline details={details} />
       </section>

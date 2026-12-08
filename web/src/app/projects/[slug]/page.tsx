@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check, ExternalLink } from "lucide-react";
-import { Reveal, SplitWords, Stagger, StaggerItem } from "@/components/Motion";
+import { Reveal, CutText, Stagger, StaggerItem } from "@/components/Motion";
 import { DemoBadge } from "@/components/DemoBadge";
 import { MockupPanel } from "@/components/Mockup";
 import { ServiceCard } from "@/components/ServiceCard";
@@ -36,12 +36,12 @@ export default async function ProjectDetail({ params }: Props) {
             <span className="index text-mist">{p.category}</span>
             <DemoBadge dark kind={p.kind} />
           </div>
-          <h1 className="display-xl mt-5 max-w-4xl"><SplitWords text={p.title} /></h1>
+          <h1 className="display-xl mt-5 max-w-4xl"><CutText>{p.title}</CutText></h1>
           <Reveal delay={0.3}>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-mist">{p.overview}</p>
             {p.credit && <p className="mt-4 max-w-2xl text-sm text-mist">{p.credit}</p>}
             {p.link && (
-              <a href={p.link.href} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-full bg-paper px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-brand hover:text-on-brand">
+              <a href={p.link.href} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-paper px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-brand hover:text-on-brand">
                 {p.link.label} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             )}
@@ -100,7 +100,7 @@ export default async function ProjectDetail({ params }: Props) {
           <div className="rounded-2xl bg-ink p-7 text-paper on-dark">
             <h2 className="index text-mist">Technologies</h2>
             <ul className="mt-4 flex flex-wrap gap-2">
-              {p.tech.map((t) => <li key={t} className="rounded-full border border-paper/20 px-3 py-1 text-xs font-medium">{t}</li>)}
+              {p.tech.map((t) => <li key={t} className="rounded-2xl border border-paper/20 px-3 py-1 text-xs font-medium">{t}</li>)}
             </ul>
           </div>
           <div className="rounded-2xl border border-ink/15 p-7">

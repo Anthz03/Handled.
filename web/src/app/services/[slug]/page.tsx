@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Check, Minus } from "lucide-react";
-import { Reveal, SplitWords, Stagger, StaggerItem } from "@/components/Motion";
+import { Reveal, CutText, Stagger, StaggerItem } from "@/components/Motion";
 import { Button } from "@/components/Button";
 import { ServiceIcon } from "@/components/ServiceIcon";
 import { ProjectCard } from "@/components/ProjectCard";
@@ -45,9 +45,9 @@ export default async function ServiceDetail({ params }: Props) {
       <section className="relative overflow-hidden bg-ink text-paper on-dark">
         <div className="container-x relative pb-20 pt-32 md:pb-28 md:pt-40">
           <div className="flex items-center gap-4">
-            <span className="grid h-12 w-12 place-items-center rounded-full border border-paper/20 text-paper"><ServiceIcon icon={s.icon} /></span>
+            <span className="grid h-12 w-12 place-items-center rounded-2xl border border-paper/20 text-paper"><ServiceIcon icon={s.icon} /></span>
           </div>
-          <h1 className="display-xl mt-6 max-w-4xl"><SplitWords text={s.title} /></h1>
+          <h1 className="display-xl mt-6 max-w-4xl"><CutText>{s.title}</CutText></h1>
           <Reveal delay={0.3}>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-mist">{s.overview}</p>
             <div className="mt-10"><Button href={`/start-project?service=${s.slug}`}>Get my free preview</Button></div>
@@ -58,7 +58,7 @@ export default async function ServiceDetail({ params }: Props) {
       <section className="container-x py-20">
         <Reveal><h2 className="display-lg text-navy">What we offer</h2></Reveal>
         <Stagger as="ul" gap={0.05} className="mt-8 flex flex-wrap gap-3">
-          {s.offers.map((o) => <StaggerItem as="li" key={o}><span className="block rounded-full border border-ink/20 px-5 py-2.5 text-sm font-medium text-navy">{o}</span></StaggerItem>)}
+          {s.offers.map((o) => <StaggerItem as="li" key={o}><span className="block rounded-2xl border border-ink/20 px-5 py-2.5 text-sm font-medium text-navy">{o}</span></StaggerItem>)}
         </Stagger>
         <Stagger className="mt-14 grid gap-5 md:grid-cols-2">
           <StaggerItem><List title="Problems we address" items={s.problems} icon="minus" /></StaggerItem>
@@ -87,7 +87,7 @@ export default async function ServiceDetail({ params }: Props) {
               <summary className="cursor-pointer list-none text-lg font-bold marker:hidden [&::-webkit-details-marker]:hidden">
                 <span className="flex items-center justify-between gap-4">
                   {f.q}
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/20 font-mono text-navy transition-transform duration-500 ease-[var(--ease-bounce)] group-open:rotate-45">+</span>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl border border-ink/20 font-mono text-navy transition-transform duration-500 ease-[var(--ease-bounce)] group-open:rotate-45">+</span>
                 </span>
               </summary>
               <p className="mt-4 max-w-3xl leading-relaxed text-slate">{f.a}</p>

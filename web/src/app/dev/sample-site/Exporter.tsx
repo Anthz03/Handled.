@@ -24,7 +24,7 @@ export function Exporter() {
     <main className="container-x py-24">
       <h1 className="text-3xl font-extrabold">Export the sample site</h1>
       <p className="mt-2 text-steel">Writes the hero device&apos;s images to public/sample/.</p>
-      <button type="button" onClick={run} className="pop-sm mt-6 rounded-full bg-signal px-5 py-2.5 font-bold text-ink">Export</button>
+      <button type="button" onClick={run} className="pop-sm mt-6 rounded-full bg-sand px-5 py-2.5 font-bold text-ink">Export</button>
       <ul className="mt-6 space-y-1 font-mono text-sm">{log.map((l) => <li key={l}>{l}</li>)}</ul>
     </main>
   );

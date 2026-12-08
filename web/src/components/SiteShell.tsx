@@ -204,7 +204,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           href="/start-project"
           tabIndex={scrolled ? undefined : -1}
           aria-hidden={scrolled ? undefined : true}
-          className={`pop-sm inline-flex min-h-[40px] items-center rounded-full bg-signal px-4 py-2.5 text-sm font-bold text-ink transition duration-500 ease-[var(--ease-bounce)] hover:-translate-y-0.5 active:scale-95 ${scrolled ? "" : "pointer-events-none translate-x-3 opacity-0"}`}
+          className={`pop-sm inline-flex min-h-[40px] items-center rounded-2xl bg-sand px-4 py-2.5 text-sm font-bold text-ink transition duration-500 ease-[var(--ease-bounce)] hover:bg-paper active:scale-[0.98] ${scrolled ? "" : "pointer-events-none translate-x-3 opacity-0"}`}
         >
           Free preview
         </Link>
@@ -215,7 +215,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         onClick={() => (phase === "closed" ? open() : close())}
         aria-expanded={expanded}
         aria-controls="site-menu"
-        className="pop-sm inline-flex items-center gap-2 rounded-full bg-paper px-4 py-2.5 text-sm font-bold text-ink transition ease-[var(--ease-bounce)] hover:-translate-y-0.5 hover:-rotate-2 active:scale-95"
+        className="pop-sm inline-flex items-center gap-2 rounded-2xl bg-paper px-4 py-2.5 text-sm font-bold text-ink transition ease-[var(--ease-bounce)] hover:bg-mist active:scale-[0.98]"
       >
         {expanded ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
         {expanded ? "Close" : "Menu"}
@@ -263,7 +263,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                       <span className="font-mono text-sm font-medium text-mist">{String(i + 1).padStart(2, "0")}</span>
                       <span className="relative">
                         {l.label}
-                        <span className={`absolute -bottom-1 left-0 h-[0.08em] bg-signal transition-all duration-300 ${isActive(l.href) ? "w-full" : "w-0 group-hover:w-full group-focus-visible:w-full"}`} />
+                        <span className={`absolute -bottom-1 left-0 h-[0.08em] bg-sand transition-all duration-300 ${isActive(l.href) ? "w-full" : "w-0 group-hover:w-full group-focus-visible:w-full"}`} />
                       </span>
                     </Link>
                   </motion.li>
@@ -276,7 +276,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               >
                 {secondary.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} onClick={go(l.href)} aria-current={isActive(l.href) ? "page" : undefined} className={`inline-flex min-h-[44px] items-center text-base font-semibold transition-colors ${isActive(l.href) ? "text-signal" : "text-mist hover:text-paper"}`}>
+                    <Link href={l.href} onClick={go(l.href)} aria-current={isActive(l.href) ? "page" : undefined} className={`inline-flex min-h-[44px] items-center text-base font-semibold transition-colors ${isActive(l.href) ? "text-sand" : "text-mist hover:text-paper"}`}>
                       {l.label}
                     </Link>
                   </li>
@@ -288,7 +288,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <div className="container-x flex shrink-0 flex-wrap items-center justify-between gap-4 border-t border-paper/10 py-5 text-sm text-mist">
             <span>{site.location}</span>
             {hasEmail ? <a href={`mailto:${site.email}`} className="hover:text-paper">{site.email}</a> : <span className="hidden sm:inline">Websites for local businesses</span>}
-            <Link href="/start-project" onClick={go("/start-project")} className="pop-sm inline-flex min-h-[44px] items-center gap-2 rounded-full bg-signal px-5 font-bold text-ink">
+            <Link href="/start-project" onClick={go("/start-project")} className="pop-sm inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-sand px-5 font-bold text-ink">
               Get my free preview <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -317,7 +317,7 @@ function Preview({ href }: { href: string }) {
         );
       case "/pricing":
         return (
-          <div className="flex h-full flex-col justify-end bg-signal p-8 text-ink">
+          <div className="flex h-full flex-col justify-end bg-sand p-8 text-ink">
             <p className="font-mono text-xs uppercase tracking-widest">{packages[0].name}</p>
             <p className="mt-2 font-display text-6xl font-extrabold leading-none">from {packages[0].price}</p>
             <p className="mt-4 text-sm font-semibold">Free preview first. Pay if you like it.</p>
@@ -325,7 +325,7 @@ function Preview({ href }: { href: string }) {
         );
       case "/contact":
         return (
-          <div className="flex h-full flex-col justify-end bg-sand p-8 text-ink">
+          <div className="flex h-full flex-col justify-end bg-mist p-8 text-ink">
             <p className="font-display text-6xl font-extrabold leading-none">Say hi.</p>
             <p className="mt-4 text-sm font-semibold">We reply within 1–2 business days.</p>
           </div>

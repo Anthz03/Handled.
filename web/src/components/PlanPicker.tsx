@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Package } from "@/lib/data";
 
 // Pricing with a "what do you need?" picker (after The Web Alchemist's estimate and MISC's "choose your project"):
-// picking a need highlights the plan that fits it.
+// picking a need fills the plan that fits it, along the menu's diagonal.
 const needs = ["Be found online", "Take bookings or orders", "Keep my site updated"];
 
 export function PlanPicker({ packages }: { packages: Package[] }) {
@@ -11,7 +11,7 @@ export function PlanPicker({ packages }: { packages: Package[] }) {
   return (
     <div className="mt-16">
       <div className="flex flex-col gap-4 md:flex-row md:items-center">
-        <p className="index text-steel">What do you need?</p>
+        <p className="font-semibold text-navy">What do you need?</p>
         <div role="radiogroup" aria-label="What do you need?" className="flex flex-wrap gap-2">
           {needs.slice(0, packages.length).map((n, i) => (
             <button
@@ -20,7 +20,7 @@ export function PlanPicker({ packages }: { packages: Package[] }) {
               role="radio"
               aria-checked={pick === i}
               onClick={() => setPick(i)}
-              className={`min-h-[44px] rounded-full border px-5 text-sm font-semibold transition-colors duration-500 ease-[var(--ease-bounce)] ${pick === i ? "border-ink bg-ink text-paper" : "border-ink/20 text-navy hover:border-ink/50"}`}
+              className={`min-h-[44px] rounded-2xl border px-5 text-sm font-semibold transition-colors duration-500 ease-[var(--ease-bounce)] ${pick === i ? "border-ink bg-ink text-paper" : "border-ink/20 text-navy hover:border-ink/50"}`}
             >
               {n}
             </button>
@@ -31,10 +31,11 @@ export function PlanPicker({ packages }: { packages: Package[] }) {
         {packages.map((pk, i) => {
           const on = pick === i;
           return (
-            <li key={pk.name} className={`flex h-full flex-col p-8 transition-colors duration-700 ease-[var(--ease-bounce)] md:p-10 ${on ? "bg-ink text-paper on-dark" : "bg-paper"}`}>
+            <li key={pk.name} className={`relative isolate flex h-full flex-col bg-paper p-8 transition-colors duration-500 md:p-10 ${on ? "text-paper on-dark" : ""}`}>
+              <span aria-hidden="true" className={`absolute inset-0 -z-10 bg-ink transition-[clip-path] duration-700 ease-[var(--ease-swing)] motion-reduce:transition-none ${on ? "[clip-path:polygon(0_0,100%_0,100%_120%,0_100%)]" : "[clip-path:polygon(0_0,100%_0,100%_0,0_-20%)]"}`} />
               <div className="flex items-center justify-between gap-4">
-                <p className={`index ${on ? "text-mist" : "text-steel"}`}><span className="mr-3 opacity-60">[{String(i + 1).padStart(2, "0")}]</span>{pk.name}</p>
-                <span className={`index rounded-full bg-signal px-3 py-1 text-ink transition-opacity duration-500 ${on ? "opacity-100" : "opacity-0"}`}>Fits you</span>
+                <p className="text-xl font-extrabold">{pk.name}</p>
+                <span className={`rounded-2xl bg-sand px-3 py-1 text-sm font-semibold text-ink transition-opacity duration-500 ${on ? "opacity-100" : "opacity-0"}`}>Fits you</span>
               </div>
               <p className="mt-12 font-display text-5xl font-extrabold tracking-tight">
                 {pk.price}<span className={`ml-1 text-base font-semibold ${on ? "text-mist" : "text-steel"}`}>{pk.unit}</span>

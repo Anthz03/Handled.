@@ -42,7 +42,7 @@ export function ContactForm({ preview = false, topic = "" }: { preview?: boolean
       </div>
     );
 
-  const input = "mt-2 w-full rounded-2xl border-2 border-transparent bg-soft px-4 py-3.5 text-navy outline-none transition focus:border-brand focus:bg-white";
+  const input = "mt-2 w-full rounded-2xl border border-steel bg-transparent px-4 py-3.5 text-navy outline-none transition-colors placeholder:text-steel hover:border-ink focus:border-ink";
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5 rounded-2xl border border-ink/15 bg-paper p-6 md:p-10">
       <div className="grid gap-5 sm:grid-cols-2">
@@ -81,7 +81,7 @@ export function ContactForm({ preview = false, topic = "" }: { preview?: boolean
           {!hasEmail && !site.socials.messenger && "Please try again in a little while."}
         </p>
       )}
-      <button type="submit" disabled={status === "sending"} className="w-full rounded-full bg-brand px-7 py-3.5 text-sm font-semibold text-on-brand transition hover:bg-navy hover:shadow-lg hover:shadow-brand/30 active:scale-[0.97] disabled:opacity-60 sm:w-auto">
+      <button type="submit" disabled={status === "sending"} className="w-full rounded-2xl min-h-[48px] cut-fill [--b1:var(--color-ink)] [--b2:var(--color-sand)] hover:text-ink px-7 py-3.5 text-sm font-semibold text-paper transition-colors duration-500 hover:bg-ink hover:text-paper active:scale-[0.98] disabled:opacity-60 sm:w-auto">
         {status === "sending" ? "Sending…" : preview ? "Get my free preview" : "Send message"}
       </button>
     </form>

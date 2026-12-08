@@ -1,6 +1,7 @@
 /* Design direction (owner-approved, 2026-12-02): sleek editorial, after the diagonal menu and the Awwwards reference
  * Prägen Hätlen (Site of the Day winner): dark charcoal surfaces, oversized Archivo, mono index labels, hairline rules,
- * one yellow accent, one calm easing curve. Replaces the earlier playful sticker look (hard shadows, tilts, tape). */
+ * one calm easing curve. Since 2026-12-08 the menu's 8° diagonal is the signature ("the cut": headlines, section
+ * edges, fills) and sand is the only accent. Replaces the earlier playful sticker look (hard shadows, tilts, tape). */
 @import "tailwindcss";
 @import "lenis/dist/lenis.css";
 
@@ -15,13 +16,32 @@
   /* Accent: charcoal on light surfaces, sand on dark (.on-dark) surfaces */
   --accent: #1f2426;
   --on-accent: #eef1f2;
+  --tone: #5f676b; /* hovered titles (.cut-hover) */
   /* The site's one easing curve: a long, calm settle with no overshoot (the name is kept from the playful era) */
   --ease-bounce: cubic-bezier(.22, 1, .36, 1);
   --ease-swing: cubic-bezier(.76, 0, .24, 1); /* big moves: the menu sweep, section wipes */
+  --cut: 14.05vw; /* how far the menu's 8° edge drops across the full width */
 }
-@utility on-dark { --accent: #d1bfa8; --on-accent: #1f2426; }
+@utility on-dark { --tone: #d1bfa8; --accent: #d1bfa8; --on-accent: #1f2426; }
+
+/* Section edges on the menu's diagonal, sloping down to the right */
+@utility cut-t { clip-path: polygon(0 0, 100% var(--cut), 100% 100%, 0 100%); }
+@utility cut-b { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - var(--cut))); }
+@utility cut-y { clip-path: polygon(0 0, 100% var(--cut), 100% 100%, 0 calc(100% - var(--cut))); }
 
 @layer components {
+  /* Headline in two halves (CutText). The polygon runs half a width past each side so no glyph is clipped.
+     --kerf: half the gap the cut leaves; none by default, set on the hero and footer wordmark only (small type looks broken with it) */
+  .cut-top, .cut-bottom { display: block; will-change: transform; }
+  .cut-top { clip-path: polygon(-50% calc(-50% - 30cqw), 150% calc(-50% - 30cqw), 150% calc(50% + 14.05cqw - var(--kerf, -.5px)), -50% calc(50% - 14.05cqw - var(--kerf, -.5px))); }
+  .cut-bottom { position: absolute; inset: 0; clip-path: polygon(-50% calc(50% - 14.05cqw + var(--kerf, -.5px)), 150% calc(50% + 14.05cqw + var(--kerf, -.5px)), 150% calc(150% + 30cqw), -50% calc(150% + 30cqw)); }
+  /* Titles that change tone along the cut when their .group is hovered: --tone is steel on light, sand on dark */
+  .cut-hover { background: linear-gradient(98deg, var(--tone) 50%, currentColor 50.1%) 100% 0 / 240% 100% no-repeat; background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; padding-block: .12em; margin-block: -.12em; transition: background-position .7s var(--ease-bounce); }
+  .group:hover .cut-hover, .group:focus-visible .cut-hover { background-position: 0 0; }
+  @media (forced-colors: active) { .cut-hover { background: none; -webkit-text-fill-color: currentColor; } }
+  /* Fill that crosses a button along the diagonal on hover: --b1 to --b2 */
+  .cut-fill { background: linear-gradient(98deg, var(--b2) 50%, var(--b1) 50.1%) 100% 0 / 240% 100% no-repeat border-box; transition: background-position .6s var(--ease-bounce), color .35s; }
+  .cut-fill:hover { background-position: 0 0; }
   /* Surfaces: a hairline border in the current text colour; hover only firms it up */
   .pop { border: 1px solid color-mix(in srgb, currentColor 14%, transparent); transition: border-color .4s var(--ease-bounce), background-color .4s var(--ease-bounce), color .4s var(--ease-bounce); }
   .pop-hover:hover, .group:hover > .pop-hover-child { border-color: color-mix(in srgb, currentColor 45%, transparent); }
@@ -39,8 +59,7 @@
   --color-steel: #5f676b;   /* steel, darkened from #6c7478 for 4.5:1 text contrast */
   --color-mist: #b8bfc2;    /* light steel */
   --color-paper: #eef1f2;   /* off-white */
-  --color-sand: #d1bfa8;    /* warm sand accent */
-  --color-signal: #ffb627;  /* caution yellow: the one pop color, used sparingly */
+  --color-sand: #d1bfa8;    /* the one accent: actions and live state */
   /* Laptop aluminium, light to dark, and its dark parts */
   --color-alu-100: #d3d8da;
   --color-alu-200: #c9cfd2;
@@ -60,6 +79,11 @@
   --color-brand: var(--accent);                                /* accent (context-aware) */
   --color-on-brand: var(--on-accent);                          /* text on accent */
 
+  /* Machined corners: every plate, button and field shares one tight radius. rounded-full is for dots only */
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+  --radius-3xl: 2px;
+
   --font-*: initial;
   --font-display: "Archivo Variable", "Archivo", ui-sans-serif, sans-serif;               /* Headings */
   --font-sans: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, sans-serif;  /* Body */
@@ -76,10 +100,10 @@
 html, body { overflow-x: clip; }
 /* Keep the scrollbar slot even when Lenis stops scrolling (menu open), so the page never reflows sideways */
 html { scrollbar-gutter: stable; }
-body { background: var(--color-white); color: var(--color-navy); font-family: var(--font-sans); }
+body { background: var(--color-white); color: var(--color-navy); font-family: var(--font-sans); accent-color: var(--color-ink); }
 h1, h2, h3, h4 { font-family: var(--font-display); font-stretch: 112%; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
 .font-display { font-stretch: 112%; }
-::selection { background: var(--color-signal); color: var(--color-ink); }
+::selection { background: var(--color-sand); color: var(--color-ink); }
 
 .container-x { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 1.25rem; }
 @media (min-width: 768px) { .container-x { padding-inline: 2rem; } }
@@ -105,7 +129,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-stretch: 112%; letter-sp
 .spotlight { position: relative; isolation: isolate; }
 .spotlight::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; opacity: 0; transition: opacity .3s;
-  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-sand) 35%, transparent), transparent 60%);
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-mist) 35%, transparent), transparent 60%);
 }
 .spotlight:hover::before { opacity: 1; }
 
@@ -115,9 +139,9 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-stretch: 112%; letter-sp
 .prose-body li { margin-bottom: .35rem; }
 .prose-body li::marker { color: var(--color-brand); }
 
-:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .animate-marquee, .animate-pulse-dot { animation: none; }
-  .pop { transition: none; }
+  .pop, .cut-fill, .cut-hover::before, .cut-hover::after { transition: none; }
 }

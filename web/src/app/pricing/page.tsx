@@ -13,13 +13,13 @@ export const metadata: Metadata = {
 export default function Pricing() {
   return (
     <>
-      <PageHeader label="Pricing" title="Clear prices. Free preview first." body="No surprise quotes. Pick a starting point, see your free homepage preview, then decide." />
+      <PageHeader title="Clear prices. Free preview first." body="No surprise quotes. Pick a starting point, see your free homepage preview, then decide." />
       <section className="container-x py-24">
         <Stagger className="grid gap-px overflow-hidden rounded-2xl border border-ink/15 bg-ink/15 lg:grid-cols-3">
-          {packages.map((p, i) => (
+          {packages.map((p) => (
             <StaggerItem key={p.name} className="h-full">
               <article className={`flex h-full flex-col p-8 md:p-10 ${p.featured ? "bg-ink text-paper on-dark" : "bg-paper"}`}>
-                <p className={`index ${p.featured ? "text-mist" : "text-steel"}`}><span className="mr-3 opacity-60">[{String(i + 1).padStart(2, "0")}]</span>{p.name}</p>
+                <p className={`index ${p.featured ? "text-mist" : "text-steel"}`}>{p.name}</p>
                 <p className="mt-10">
                   <span className={`text-sm ${p.featured ? "text-mist" : "text-slate"}`}>from </span>
                   <span className="font-display text-5xl font-extrabold tracking-tight">{p.price}</span>
@@ -40,7 +40,7 @@ export default function Pricing() {
       <section className="border-t border-ink/15 py-24">
         <div className="container-x grid gap-16 lg:grid-cols-2">
           <div>
-            <SectionHeading n="02" label="Add-ons" title="Need more? We quote it after a quick call." />
+            <SectionHeading title="Need more? We quote it after a quick call." />
             <ul className="mt-10 border-t border-ink/15">
               {addOns.map((a) => (
                 <li key={a.name} className="border-b border-ink/15 py-5">
@@ -51,15 +51,14 @@ export default function Pricing() {
             </ul>
           </div>
           <div>
-            <SectionHeading n="03" label="Terms" title="Fair and simple." />
-            <ol className="mt-10 border-t border-ink/15">
-              {pricingTerms.map((t, i) => (
-                <li key={t} className="grid grid-cols-[3rem_1fr] border-b border-ink/15 py-5 text-lg text-navy">
-                  <span className="index pt-1.5 text-steel">{String(i + 1).padStart(2, "0")}</span>
+            <SectionHeading title="Fair and simple." />
+            <ul className="mt-10 border-t border-ink/15">
+              {pricingTerms.map((t) => (
+                <li key={t} className="border-b border-ink/15 py-5 text-lg text-navy">
                   {t}
                 </li>
               ))}
-            </ol>
+            </ul>
           </div>
         </div>
       </section>
