@@ -15,17 +15,17 @@ export const metadata: Metadata = {
 export default function Services() {
   return (
     <>
-      <PageHeader label="Services" title="Everything you need to go from idea to working solution." body="Six focused services you can use on their own or together." />
+      <PageHeader title="Everything you need to go from idea to working solution." body="Six focused services you can use on their own or together." />
       <section className="container-x py-12">
         {services.map((s) => (
           <article key={s.slug} id={s.slug} className="grid gap-10 border-b border-slate/20 py-20 last:border-0 lg:grid-cols-[1fr_1.2fr]">
             <Reveal className="lg:sticky lg:top-28 lg:self-start">
               <div className="flex items-center gap-3">
-                <span className="grid h-12 w-12 place-items-center rounded-full border border-ink/20 text-navy"><ServiceIcon icon={s.icon} /></span>
+                <span className="grid h-12 w-12 place-items-center rounded-2xl border border-ink/20 text-navy"><ServiceIcon icon={s.icon} /></span>
               </div>
               <h2 className="display-lg mt-6 text-navy">{s.title}</h2>
               <p className="mt-5 text-lg leading-relaxed text-slate">{s.overview}</p>
-              <div className="mt-8"><Button href={`/services/${s.slug}`} variant="secondary">Service details</Button></div>
+              <div className="mt-8"><Button href={`/services/${s.slug}`} variant="secondary">Service details<span className="sr-only">: {s.title}</span></Button></div>
             </Reveal>
             <Stagger as="ul" gap={0.06} className="grid content-start gap-3 sm:grid-cols-2">
               {s.offers.map((o) => (

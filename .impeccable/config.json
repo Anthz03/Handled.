@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "web/src/app/globals.css"
+        ],
+        "createdAt": "2026-12-08T02:38:23.172Z",
+        "reason": "agent triage: .cut-hover uses a hard-stop gradient to wipe between two solid colours on hover; text is solid at rest and when hovered"
+      }
+    ]
+  }
+}

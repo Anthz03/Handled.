@@ -1,10 +1,11 @@
+import { Edge } from "@/components/Liquid";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { PostCard, PostCover } from "@/components/PostCard";
 import { Button } from "@/components/Button";
-import { Reveal, SplitWords } from "@/components/Motion";
+import { Reveal, CutText } from "@/components/Motion";
 import { formatDate, getPost, getService, postAuthor, posts } from "@/lib/data";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -26,15 +27,16 @@ export default async function Article({ params }: Props) {
 
   return (
     <>
-      <header className="relative overflow-hidden bg-ink pb-40 text-paper md:pb-52 on-dark">
+      <header className="relative overflow-x-clip bg-ink pb-40 text-paper md:pb-52 on-dark">
         <div className="container-x relative max-w-3xl! pt-32 md:pt-40">
           <Link href="/insights" className="group index inline-flex items-center gap-1.5 text-mist hover:text-paper">
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" /> All insights
           </Link>
           <p className="mt-8 text-sm font-semibold text-brand">{p.category}</p>
-          <h1 className="mt-4 text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl"><SplitWords text={p.title} /></h1>
+          <h1 className="mt-4 text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl"><CutText>{p.title}</CutText></h1>
           <p className="mt-6 text-sm text-white/60">By {postAuthor}, <time dateTime={p.date}>{formatDate(p.date)}</time></p>
         </div>
+        <Edge at="bottom" />
       </header>
       <article className="container-x max-w-3xl! pb-14">
         <Reveal y={50}><PostCover p={p} className="-mt-32 aspect-[2/1] rounded-2xl md:-mt-40" /></Reveal>

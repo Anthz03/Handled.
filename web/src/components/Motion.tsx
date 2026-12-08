@@ -1,6 +1,7 @@
 "use client";
-import { motion, useReducedMotion, useScroll, useSpring, useTransform, useInView, animate } from "framer-motion";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion, useScroll, useTransform, useInView, useMotionValue, animate, type MotionValue } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { flow } from "./Liquid";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -49,32 +50,37 @@ export function StaggerItem({ children, className, as = "div" }: { children: Rea
   );
 }
 
-/** Headline whose words slide up from behind a mask: on load, or (inView) when it scrolls into view. */
-export function SplitWords({ text, className, accent = [], delay = 0, inView = false }: { text: string; className?: string; accent?: string[]; delay?: number; inView?: boolean }) {
+// The cut as a ripple on the 8° line, running half a width past each side so no glyph is clipped
+const ripple = (side: 1 | -1) => Array.from({ length: 33 }, (_, i) => {
+  const x = -50 + i * 6.25;
+  return `${x}% calc(50% + ${(0.1405 * (x - 50) + 0.9 * Math.sin((x / 50) * Math.PI)).toFixed(2)}cqw ${side < 0 ? "-" : "+"} var(--kerf, -.5px))`;
+});
+const CUT_TOP = `polygon(-50% calc(-50% - 30cqw), 150% calc(-50% - 30cqw), ${ripple(-1).reverse().join(", ")})`;
+const CUT_BOTTOM = `polygon(${ripple(1).join(", ")}, 150% calc(150% + 30cqw), -50% calc(150% + 30cqw))`;
+
+/**
+ * Headline sliced along the menu's 8° diagonal. Its halves start apart, slide along the cut and lock, on load or
+ * (inView) when scrolled to; with --kerf set, a line of the cut stays visible. `split` (0 up, in % of its width) drives them apart
+ * again, opening a gap across the cut as they slide.
+ */
+export function CutText({ children, inView = false, split }: { children: React.ReactNode; inView?: boolean; split?: MotionValue<number> }) {
+  const ref = useRef<HTMLSpanElement>(null);
   const reduce = useReducedMotion();
-  const words = text.split(" ");
+  const seen = useInView(ref, { once: true, amount: 0.5 });
+  const lock = useMotionValue(7);
+  useEffect(() => {
+    if (reduce) { lock.set(0); return; }
+    if (inView && !seen) return;
+    const c = animate(lock, 0, { duration: 1.2, ease: [0.76, 0, 0.24, 1] });
+    return () => c.stop();
+  }, [inView, seen, reduce, lock]);
+  const top = useTransform(() => { const s = split?.get() ?? 0, v = lock.get() + s; return `translate3d(${v}cqw, ${v * 0.1405 - s * 0.6}cqw, 0)`; });
+  const bottom = useTransform(() => { const s = split?.get() ?? 0, v = lock.get() + s; return `translate3d(${-v}cqw, ${-v * 0.1405 + s * 0.6}cqw, 0)`; });
   return (
-    // The words start clipped by their masks, so the in-view check watches the visible outer span instead
-    <motion.span
-      className={className}
-      aria-label={text}
-      initial={reduce ? false : "hidden"}
-      {...(inView ? { whileInView: "shown", viewport: { once: true, amount: 0.5 } } : { animate: "shown" })}
-    >
-      {words.map((w, i) => (
-        <Fragment key={i}>
-          <span className="inline-block overflow-hidden pb-[0.08em] align-bottom" aria-hidden="true">
-            <motion.span
-              className={`inline-block ${accent.includes(w) ? "text-brand" : ""}`}
-              variants={{ hidden: { y: "105%" }, shown: { y: 0, transition: { duration: 0.9, delay: delay + i * 0.05, ease } } }}
-            >
-              {w}
-            </motion.span>
-          </span>
-          {i < words.length - 1 && " "}
-        </Fragment>
-      ))}
-    </motion.span>
+    <span ref={ref} className="relative block [container-type:inline-size]">
+      <motion.span className="cut-top" style={{ transform: top, clipPath: CUT_TOP }}>{children}</motion.span>
+      <motion.span aria-hidden="true" className="cut-bottom" style={{ transform: bottom, clipPath: CUT_BOTTOM }}>{children}</motion.span>
+    </span>
   );
 }
 
@@ -106,27 +112,6 @@ export function ParallaxFrame({ children, className = "", amount = 0.08 }: { chi
   );
 }
 
-/** Thin brand-coloured bar at the top showing page scroll progress. */
-export function ScrollProgress() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
-  return <motion.div style={{ scaleX }} className="fixed inset-x-0 top-0 z-[70] h-[3px] origin-left bg-signal" aria-hidden="true" />;
-}
-
-/** Counts up to a number when visible. */
-export function CountUp({ to, className, pad = true }: { to: number; className?: string; pad?: boolean }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true });
-  const reduce = useReducedMotion();
-  const [v, setV] = useState(reduce ? to : 0);
-  useEffect(() => {
-    if (!inView || reduce) return;
-    const c = animate(0, to, { duration: 1.4, ease, onUpdate: (n) => setV(Math.round(n)) });
-    return () => c.stop();
-  }, [inView, to, reduce]);
-  return <span ref={ref} className={className}>{pad ? String(v).padStart(2, "0") : v}</span>;
-}
-
 /** Card wrapper with cursor-following spotlight glow. */
 export function Spotlight({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
@@ -143,38 +128,10 @@ export function Spotlight({ children, className = "" }: { children: React.ReactN
   );
 }
 
-const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-/** Mono label that decodes left to right, terminal style, the first time it is fully in view (~0.6s). */
-export function DecodeText({ text }: { text: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const reduce = useReducedMotion();
-  const inView = useInView(ref, { once: true, amount: 1 });
-  const [shown, setShown] = useState(text);
-  useEffect(() => {
-    if (!inView || reduce) return;
-    const start = performance.now();
-    let raf = 0;
-    const tick = (now: number) => {
-      const k = Math.min(1, (now - start) / 600);
-      const fixed = Math.floor(k * text.length);
-      setShown([...text].map((c, i) => (i < fixed || c === " " ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)])).join(""));
-      if (k < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [inView, reduce, text]);
-  return (
-    <span ref={ref}>
-      <span className="sr-only">{text}</span>
-      <span aria-hidden="true">{shown}</span>
-    </span>
-  );
-}
-
-// The menu's diagonal edge (sloping down to the right), as a clip-path: above the box when hidden, below it when shown
-const WIPE_HIDE = "polygon(0% 0%, 100% 0%, 100% 0%, 0% -16%)";
-const WIPE_SHOW = "polygon(0% 0%, 100% 0%, 100% 116%, 0% 100%)";
-/** Uncovers its children along the menu's diagonal, a light grey band running just ahead (as in the menu wipe). */
+// A wavy front on the menu's slope: above the box when hidden, below it when shown, its wave turning over on the way
+const WIPE_HIDE = flow(-24, 9);
+const WIPE_SHOW = flow(110, -9);
+/** Pours its children in on the menu's slope, a light grey layer running just ahead (as in the menu wipe). */
 export function WipeReveal({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   const reduce = useReducedMotion();
   if (reduce) return <div className={className}>{children}</div>;
@@ -186,19 +143,5 @@ export function WipeReveal({ children, className = "" }: { children: React.React
         {children}
       </motion.div>
     </motion.div>
-  );
-}
-
-/** Letters that rise into place one after another, once in view (the footer wordmark). */
-export function RiseLetters({ text }: { text: string }) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.span className="inline-block" initial={reduce ? false : "hide"} whileInView="show" viewport={{ once: true, amount: 0.4 }}>
-      {[...text].map((c, i) => (
-        <motion.span key={i} className="inline-block" variants={{ hide: { y: "45%", opacity: 0 }, show: { y: 0, opacity: 1, transition: { duration: 1.2, delay: i * 0.06, ease } } }}>
-          {c}
-        </motion.span>
-      ))}
-    </motion.span>
   );
 }

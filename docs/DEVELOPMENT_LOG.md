@@ -308,3 +308,16 @@
 - Fix: a dark strip across the top of the hero on load. The soft pin eased the stage in from 67px down, which a pin at the very top of the page does not need; `usePinProgress` skips the ease in there.
 
 **Verified:** typecheck and lint pass. Headless browser at 1440x900 and 390x844: no console errors (a hydration mismatch found on the way was fixed by keeping sizes in CSS units); the story checked by screenshot at eight points. Production build passes (menu open at 4x CPU slowdown: about 38ms of main-thread work). Not run: real phones.
+
+## 2026-12-08: Liquid glass
+**Why:** the site had some generic traits. The concept and Stone Loft palette stay; the menu's diagonal and a liquid, glass look set it apart.
+
+**Done**
+- Soft corners throughout, wavy section edges, main buttons that fill like liquid (`Liquid`, `Pour`).
+- Header glass that stretches and splits with the scroll, both ways (`GlassBar`).
+- Frosted glass menu with a capsule that slides between links (`SiteShell`, `MenuLinks`).
+- A diagonal pour between pages (`PageWipe`), replacing `app/template.tsx`.
+- Hero glass that magnifies the moving headline (`WindowHero`), and an eased hold on the large project card (`WorkGrid`).
+- Audit fixes: error messages per form field, dead social links hidden, small-phone header, keyboard focus after page changes, "from" on homepage prices.
+
+**Verified:** typecheck, lint and production build pass. Looked at in a desktop browser, with the main parts also at phone size. Not run: real phones, Safari, reduced motion, a real form send.

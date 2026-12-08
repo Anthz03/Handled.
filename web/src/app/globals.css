@@ -1,6 +1,7 @@
 /* Design direction (owner-approved, 2026-12-02): sleek editorial, after the diagonal menu and the Awwwards reference
  * Prägen Hätlen (Site of the Day winner): dark charcoal surfaces, oversized Archivo, mono index labels, hairline rules,
- * one yellow accent, one calm easing curve. Replaces the earlier playful sticker look (hard shadows, tilts, tape). */
+ * one calm easing curve. Since 2026-12-08 the menu's 8° diagonal is the signature ("the cut": headlines, section
+ * edges, fills), drawn as liquid (no straight or sharp edges), and sand is the only accent. Replaces the earlier playful sticker look (hard shadows, tilts, tape). */
 @import "tailwindcss";
 @import "lenis/dist/lenis.css";
 
@@ -15,13 +16,50 @@
   /* Accent: charcoal on light surfaces, sand on dark (.on-dark) surfaces */
   --accent: #1f2426;
   --on-accent: #eef1f2;
+  --tone: #5f676b; /* hovered titles (.cut-hover) */
   /* The site's one easing curve: a long, calm settle with no overshoot (the name is kept from the playful era) */
   --ease-bounce: cubic-bezier(.22, 1, .36, 1);
   --ease-swing: cubic-bezier(.76, 0, .24, 1); /* big moves: the menu sweep, section wipes */
+  --ease-jelly: linear(0, .36 12%, .9 27%, 1.13 40%, 1.04 54%, .97 67%, 1.01 83%, 1); /* liquid things only: a press or a squash that wobbles and settles */
+  --cut: 14.05vw; /* how far the menu's 8° edge drops across the full width */
 }
-@utility on-dark { --accent: #d1bfa8; --on-accent: #1f2426; }
+@utility on-dark { --tone: #d1bfa8; --accent: #d1bfa8; --on-accent: #1f2426; }
 
 @layer components {
+  /* Headline in two halves (CutText, which draws the wavy clip). --kerf: half the gap the cut leaves; none by default,
+     set on the hero and footer wordmark only (small type looks broken with it) */
+  .cut-top, .cut-bottom { display: block; will-change: transform; }
+  .cut-bottom { position: absolute; inset: 0; }
+  /* Titles that change tone along the cut when their .group is hovered: --tone is steel on light, sand on dark */
+  .cut-hover { background: linear-gradient(98deg, var(--tone) 42%, currentColor 58%) 100% 0 / 240% 100% no-repeat; background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; padding-block: .12em; margin-block: -.12em; transition: background-position .7s var(--ease-bounce); }
+  @media (hover: hover) { .group:hover .cut-hover { background-position: 0 0; } }
+  .group:focus-visible .cut-hover { background-position: 0 0; }
+  @media (forced-colors: active) { .cut-hover { background: none; -webkit-text-fill-color: currentColor; } }
+  /* Buttons fill from below with a rolling drop of liquid on hover (--b1 to --b2), and give under a press */
+  .liquid-fill { position: relative; isolation: isolate; overflow: hidden; background: var(--b1); transition: color .4s, border-color .4s, scale .7s var(--ease-jelly); }
+  .liquid-fill::before { content: ""; position: absolute; z-index: -1; left: -30%; top: 100%; width: 160%; aspect-ratio: 1; border-radius: 41% 44% 42% 45%; background: var(--b2); translate: 0 12%; rotate: 8deg; transition: translate .9s var(--ease-bounce), rotate 1.2s var(--ease-bounce); }
+  @media (hover: hover) { .liquid-fill:hover::before { translate: 0 calc(-50% - 1.5rem); rotate: 98deg; } }
+  /* Down at once, then back with a wobble on release */
+  .liquid-fill:not(:disabled):active, .pour:active { scale: 1.03 .93; transition: color .4s, border-color .4s, scale .15s ease-out; }
+  /* Smoky glass, for what floats over the page only: header controls and the main button. Dark enough that its
+     off-white label passes 4.5:1 over the lightest section. */
+  .glass { --sheen: linear-gradient(180deg, rgb(238 241 242 / .2), transparent 34%, transparent 74%, rgb(238 241 242 / .1)); background: var(--sheen), color-mix(in srgb, var(--color-ink) 80%, transparent); -webkit-backdrop-filter: blur(5px) saturate(1.3); backdrop-filter: blur(5px) saturate(1.3); }
+  html[data-bend] .glass { background: var(--sheen), color-mix(in srgb, var(--color-ink) 76%, transparent); backdrop-filter: url(#bend) blur(1.5px) saturate(1.3); }
+  /* Light gathered in a rounded rim, not a drawn line */
+  .glass-edge { pointer-events: none; box-shadow: inset 0 1px 1.5px rgb(238 241 242 / .6), inset 0 9px 12px -9px rgb(238 241 242 / .5), inset 0 -8px 12px -9px rgb(238 241 242 / .4), inset 0 0 5px rgb(238 241 242 / .22); }
+  /* The open menu: the same glass, thicker. Dark enough that off-white text passes 4.5:1 over the lightest page (light
+     steel does not, so the menu's text is off-white only) */
+  .frost { background: linear-gradient(98deg, rgb(238 241 242 / .1), transparent 30%, rgb(238 241 242 / .07) 52%, transparent 74%), color-mix(in srgb, var(--color-ink) 78%, transparent); -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5); }
+  /* Clear glass on the frost: the capsule behind a menu link */
+  .drop { background: linear-gradient(180deg, rgb(238 241 242 / .16), rgb(238 241 242 / .05) 45%, rgb(238 241 242 / .1)); box-shadow: inset 0 1px 1.5px rgb(238 241 242 / .6), inset 0 -1px 2px rgb(238 241 242 / .3), inset 0 0 14px rgb(238 241 242 / .1), 0 12px 30px -18px rgb(11 14 15 / .7); }
+  /* The hero's slab: a thick clear drop. --rim is the gap it leaves around the window */
+  .slab-edge { --rim: 8px; box-shadow: inset 0 1px 2px rgb(238 241 242 / .7), inset 0 -1px 3px rgb(209 191 168 / .6), inset 0 0 calc(var(--rim) * .8) calc(var(--rim) * .45) rgb(184 191 194 / .3), inset 0 14px 22px -14px rgb(238 241 242 / .55); }
+  @media (min-width: 768px) { .slab-edge { --rim: 14px; } }
+  .pour-label { display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; padding-inline: var(--px); }
+  .pour { -webkit-tap-highlight-color: transparent; transition: scale .7s var(--ease-jelly); }
+  @media (prefers-reduced-transparency: reduce) { .glass, html[data-bend] .glass, .frost { background: var(--color-ink); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+  /* The drawn app previews: every block inside softened */
+  .mock :where([class*="bg-"]) { border-radius: 5px; }
   /* Surfaces: a hairline border in the current text colour; hover only firms it up */
   .pop { border: 1px solid color-mix(in srgb, currentColor 14%, transparent); transition: border-color .4s var(--ease-bounce), background-color .4s var(--ease-bounce), color .4s var(--ease-bounce); }
   .pop-hover:hover, .group:hover > .pop-hover-child { border-color: color-mix(in srgb, currentColor 45%, transparent); }
@@ -39,8 +77,7 @@
   --color-steel: #5f676b;   /* steel, darkened from #6c7478 for 4.5:1 text contrast */
   --color-mist: #b8bfc2;    /* light steel */
   --color-paper: #eef1f2;   /* off-white */
-  --color-sand: #d1bfa8;    /* warm sand accent */
-  --color-signal: #ffb627;  /* caution yellow: the one pop color, used sparingly */
+  --color-sand: #d1bfa8;    /* the one accent: actions and live state */
   /* Laptop aluminium, light to dark, and its dark parts */
   --color-alu-100: #d3d8da;
   --color-alu-200: #c9cfd2;
@@ -60,6 +97,12 @@
   --color-brand: var(--accent);                                /* accent (context-aware) */
   --color-on-brand: var(--on-accent);                          /* text on accent */
 
+  /* Poured corners: one generous radius, so cards are soft and anything up to 56px tall (buttons, fields, tags) is a
+     capsule. xl is for what sits inside a card */
+  --radius-xl: 16px;
+  --radius-2xl: 28px;
+  --radius-3xl: 28px;
+
   --font-*: initial;
   --font-display: "Archivo Variable", "Archivo", ui-sans-serif, sans-serif;               /* Headings */
   --font-sans: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, sans-serif;  /* Body */
@@ -76,10 +119,10 @@
 html, body { overflow-x: clip; }
 /* Keep the scrollbar slot even when Lenis stops scrolling (menu open), so the page never reflows sideways */
 html { scrollbar-gutter: stable; }
-body { background: var(--color-white); color: var(--color-navy); font-family: var(--font-sans); }
+body { background: var(--color-white); color: var(--color-navy); font-family: var(--font-sans); accent-color: var(--color-ink); }
 h1, h2, h3, h4 { font-family: var(--font-display); font-stretch: 112%; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
 .font-display { font-stretch: 112%; }
-::selection { background: var(--color-signal); color: var(--color-ink); }
+::selection { background: var(--color-sand); color: var(--color-ink); }
 
 .container-x { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 1.25rem; }
 @media (min-width: 768px) { .container-x { padding-inline: 2rem; } }
@@ -105,7 +148,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-stretch: 112%; letter-sp
 .spotlight { position: relative; isolation: isolate; }
 .spotlight::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; opacity: 0; transition: opacity .3s;
-  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-sand) 35%, transparent), transparent 60%);
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-mist) 35%, transparent), transparent 60%);
 }
 .spotlight:hover::before { opacity: 1; }
 
@@ -115,9 +158,14 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-stretch: 112%; letter-sp
 .prose-body li { margin-bottom: .35rem; }
 .prose-body li::marker { color: var(--color-brand); }
 
-:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+/* The browser's own arrow sits on a capsule's curve */
+select { appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%231f2426' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 1.1rem center; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+main:focus-visible { outline: none; } /* focused by script after a page change, not a control */
+.pour:focus-visible { outline-color: var(--color-ink); outline-offset: -5px; z-index: 1; } /* inside: focus fills it with sand */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .animate-marquee, .animate-pulse-dot { animation: none; }
-  .pop { transition: none; }
+  .pop, .liquid-fill, .liquid-fill::before, .pour, .cut-hover { transition: none; }
+  .liquid-fill:not(:disabled):active, .pour:active { scale: none; }
 }

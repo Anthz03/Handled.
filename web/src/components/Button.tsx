@@ -8,20 +8,20 @@ type Props = {
   className?: string;
 };
 
-// Pills with a trailing arrow that turns on hover; no shadows, no tilt.
+// Capsules with a trailing arrow that turns on hover; liquid rises to fill them.
 const styles = {
-  primary: "bg-signal text-ink hover:bg-ink hover:text-paper [.on-dark_&]:hover:bg-paper [.on-dark_&]:hover:text-ink",
-  secondary: "border border-current/20 text-navy hover:border-ink hover:bg-ink hover:text-paper",
+  primary: "liquid-fill text-paper [--b1:var(--color-ink)] [--b2:var(--color-sand)] hover:text-ink [.on-dark_&]:text-ink [.on-dark_&]:[--b1:var(--color-sand)] [.on-dark_&]:[--b2:var(--color-paper)]",
+  secondary: "liquid-fill border border-ink/20 text-navy [--b1:transparent] [--b2:var(--color-ink)] hover:border-ink hover:text-paper",
   ghost: "px-0! text-navy underline decoration-current/30 underline-offset-[6px] hover:decoration-current",
-  light: "bg-paper text-ink hover:bg-signal",
-  "outline-light": "border border-paper/25 text-paper hover:border-paper hover:bg-paper hover:text-ink",
+  light: "bg-paper text-ink hover:bg-sand",
+  "outline-light": "liquid-fill border border-paper/25 text-paper [--b1:transparent] [--b2:var(--color-paper)] hover:border-paper hover:text-ink",
 };
 
 export function Button({ href, children, variant = "primary", className = "" }: Props) {
   return (
     <Link
       href={href}
-      className={`group inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-sm font-semibold transition-colors duration-500 ease-[var(--ease-bounce)] active:scale-[0.98] ${styles[variant]} ${className}`}
+      className={`group inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-6 text-sm font-semibold ${styles[variant]} ${className}`}
     >
       {children}
       {variant !== "ghost" && <ArrowUpRight className="h-4 w-4 transition-transform duration-500 ease-[var(--ease-bounce)] group-hover:rotate-45" aria-hidden="true" />}

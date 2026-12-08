@@ -9,7 +9,6 @@ import "@fontsource/ibm-plex-mono/600.css";
 import "./globals.css";
 import { SiteShell } from "@/components/SiteShell";
 import { Footer } from "@/components/Footer";
-import { ScrollProgress } from "@/components/Motion";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { site } from "@/lib/site";
 
@@ -25,13 +24,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body className="antialiased">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded focus:bg-white focus:px-4 focus:py-2">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
           Skip to content
         </a>
         <SmoothScroll />
-        <ScrollProgress />
         <SiteShell>
-          <main id="main">{children}</main>
+          <main id="main" tabIndex={-1}>{children}</main>
           <Footer />
         </SiteShell>
       </body>

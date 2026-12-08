@@ -15,7 +15,7 @@ export function ProjectCard({ p, large }: { p: Project; large?: boolean }) {
         </div>
         <div className="mt-3 flex items-start justify-between gap-4">
           <h3 className="text-2xl font-extrabold text-navy transition-colors group-hover:text-brand">{p.title}</h3>
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-slate/20 text-navy transition duration-300 group-hover:rotate-45 group-hover:border-brand group-hover:bg-brand group-hover:text-on-brand">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-slate/20 text-navy transition-colors duration-300 group-hover:border-brand group-hover:bg-brand group-hover:text-on-brand">
             <ArrowUpRight className="h-4 w-4" />
           </span>
         </div>
