@@ -249,9 +249,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <div ref={contentRef} className="flex flex-1 flex-col will-change-transform">
         <div className="container-x grid flex-1 items-center gap-10 py-6 lg:grid-cols-[0.8fr_1.2fr]">
           {/* Preview of the hovered link */}
-          <div className="relative hidden aspect-[4/5] max-h-[60svh] w-full max-w-[448px] rounded-[42px] bg-paper/10 p-3.5 lg:block" aria-hidden="true">
+          <div className="relative hidden aspect-[4/5] w-full max-w-[min(448px,48svh)] rounded-[42px] bg-paper/10 lg:block" aria-hidden="true">
             <span className="slab-edge absolute inset-0 rounded-[inherit]" />
-            <div className="relative h-full overflow-hidden rounded-2xl bg-well"><Preview href={preview} /></div>
+            <div className="absolute inset-3.5 overflow-hidden rounded-2xl bg-well"><Preview href={preview} /></div>
           </div>
 
           <nav aria-label="Main">
