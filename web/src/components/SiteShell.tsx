@@ -7,7 +7,6 @@ import { animate, motion, MotionConfig, useMotionValue, useReducedMotion, useScr
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { MockupPanel } from "./Mockup";
 import { BendFilter, GlassBar } from "./GlassBar";
-import { LiveClock } from "./LiveClock";
 import { Here, MenuLinks } from "./MenuLinks";
 import { PageWipe } from "./PageWipe";
 import { Pour } from "./Pour";
@@ -189,7 +188,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const plate = useTransform(() => clamp(Math.max((reduce ? off : glide).get(), t.get() * 2)));
   const plateClip = useTransform(plate, (m) => `inset(${22 * (1 - clamp(m * 3))}px ${(1 - m) * 100}% ${22 * (1 - clamp(m * 3))}px 0 round 22px)`);
   const bareClip = useTransform(plate, (m) => (m ? `inset(0 -2px 0 calc(${m} * (100% + 32px) - 17px))` : "none"));
-  const clock = useTransform(plate, [0, 0.8], [1, 0]);
   const expanded = phase === "open" || phase === "opening";
   const preview = hovered ?? primary.find((l) => isActive(l.href))?.href ?? "/projects";
 
@@ -210,7 +208,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <Link href="/" onClick={phase === "closed" ? undefined : go("/")} className="pointer-events-auto inline-flex min-h-[44px] items-center font-display text-xl font-extrabold text-paper">
             <motion.span style={{ clipPath: bareClip }}>{site.shortName}.</motion.span>
           </Link>
-          <motion.span style={{ opacity: clock }} className="ml-8 hidden lg:inline"><LiveClock className="index text-paper/70" /></motion.span>
         </div>
       </div>
       {/* The one action, in reach once the first screen (with its own button) is passed: it splits off the Menu button
@@ -306,7 +303,7 @@ function Preview({ href }: { href: string }) {
       case "/pricing":
         return (
           <div className="flex h-full flex-col justify-end bg-sand p-8 text-ink">
-            <p className="font-mono text-xs uppercase tracking-widest">{packages[0].name}</p>
+            <p className="text-xs font-semibold">{packages[0].name}</p>
             <p className="mt-2 font-display text-6xl font-extrabold leading-none">from {packages[0].price}</p>
             <p className="mt-4 text-sm font-semibold">Free preview first. Pay if you like it.</p>
           </div>

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 // Sends one plain-text notification email to the founders through Resend's HTTP API (no SDK needed).
-// Env: RESEND_API_KEY, CONTACT_TO_EMAIL, optional CONTACT_FROM_EMAIL (defaults to Resend's test sender,
+// Env: RESEND_API_KEY, CONTACT_TO_EMAIL (comma-separated for several), optional CONTACT_FROM_EMAIL (defaults to Resend's test sender,
 // which can only deliver to the Resend account owner's address until a domain is verified).
 // shortcut: no rate limiting beyond the honeypot; add one (e.g. Upstash) if spam shows up.
 
@@ -38,20 +38,24 @@ export async function POST(req: Request) {
     f.message,
   ].join("\n");
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: process.env.CONTACT_FROM_EMAIL || "Handled website <onboarding@resend.dev>",
-      to: [to],
-      reply_to: f.email,
-      subject: `New inquiry: ${f.business || f.name}${f.need ? ` (${f.need})` : ""}`,
-      text,
+  // One email per recipient: a single rejected address (e.g. Resend's test sender) must not block the others.
+  const sent = await Promise.all(
+    to.split(",").map(async (recipient) => {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: process.env.CONTACT_FROM_EMAIL || "Handled website <onboarding@resend.dev>",
+          to: [recipient.trim()],
+          reply_to: f.email,
+          subject: `New inquiry: ${f.business || f.name}${f.need ? ` (${f.need})` : ""}`,
+          text,
+        }),
+      });
+      if (!res.ok) console.error("Resend error", recipient, res.status, await res.text());
+      return res.ok;
     }),
-  });
-  if (!res.ok) {
-    console.error("Resend error", res.status, await res.text());
-    return NextResponse.json({ error: "send_failed" }, { status: 502 });
-  }
+  );
+  if (!sent.includes(true)) return NextResponse.json({ error: "send_failed" }, { status: 502 });
   return NextResponse.json({ ok: true });
 }

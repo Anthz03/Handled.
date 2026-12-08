@@ -64,8 +64,8 @@
   .pop { border: 1px solid color-mix(in srgb, currentColor 14%, transparent); transition: border-color .4s var(--ease-bounce), background-color .4s var(--ease-bounce), color .4s var(--ease-bounce); }
   .pop-hover:hover, .group:hover > .pop-hover-child { border-color: color-mix(in srgb, currentColor 45%, transparent); }
   .pop-sm { border: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
-  /* Mono index label, as in the menu: [01] SERVICES */
-  .index { font-family: var(--font-mono); font-size: .75rem; line-height: 1; letter-spacing: .14em; text-transform: uppercase; }
+  /* Small label: plain sentence case */
+  .index { font-size: .875rem; line-height: 1.3; font-weight: 600; }
   /* Hairline rule */
   .hairline { border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check, ExternalLink } from "lucide-react";
@@ -54,11 +55,49 @@ export default async function ProjectDetail({ params }: Props) {
       <section className="container-x relative -mt-32 pb-16 md:-mt-44">
         <Reveal y={60}>
           <div className="group">
-            <MockupPanel type={p.mock} className="mx-auto max-w-5xl rounded-2xl p-8 md:p-16" />
+            <MockupPanel type={p.mock} image={p.image} className={`mx-auto max-w-5xl rounded-2xl ${p.image ? "aspect-[16/10]" : "p-8 md:p-16"}`} />
           </div>
         </Reveal>
-        <p className="mt-4 text-center text-sm text-slate">Illustration, not a screenshot</p>
+        {!p.image && <p className="mt-4 text-center text-sm text-slate">Illustration, not a screenshot</p>}
       </section>
+
+      <section className="container-x pb-20">
+        <h2 className="text-3xl font-extrabold text-navy">Project record</h2>
+        <dl className="mt-6 grid border-t border-ink/15 sm:grid-cols-2">
+          {[
+            ["Type", projectKindLabel[p.kind]],
+            ["Category", p.category],
+            ["Built by", p.credit ?? "Handled. (a concept by the founders)"],
+            ["Scope", p.features.join(", ")],
+            ["Stack", p.tech.join(", ")],
+            ["Services", related.map((s) => s.title).join(", ")],
+          ].map(([k, v]) => (
+            <div key={k} className="border-b border-ink/15 py-4 sm:pr-8">
+              <dt className="index text-steel">{k}</dt>
+              <dd className="mt-1 leading-relaxed text-navy">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {p.screens && (
+        <section className="container-x pb-20">
+          <h2 className="text-3xl font-extrabold text-navy">A look inside</h2>
+          <p className="mt-2 text-sm text-slate">Screens from the system, filled with made-up sample data.</p>
+          <ul className="mt-8 grid gap-8 md:grid-cols-2">
+            {p.screens.map((s) => (
+              <li key={s.src}>
+                <figure>
+                  <a href={s.src} target="_blank" rel="noreferrer">
+                    <Image src={s.src} alt={`${s.label} screen`} width={1440} height={900} sizes="(min-width: 768px) 50vw, 100vw" className="w-full rounded-2xl border border-ink/15" />
+                  </a>
+                  <figcaption className="mt-3 font-semibold text-navy">{s.label}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="container-x grid gap-12 pb-20 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-10">
