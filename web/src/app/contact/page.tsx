@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/Section";
 import { ContactForm } from "@/components/ContactForm";
 import { Button } from "@/components/Button";
 import { MessengerButton } from "@/components/MessengerButton";
-import { hasEmail, hasPhone, site } from "@/lib/site";
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -12,9 +12,11 @@ export const metadata: Metadata = {
 };
 
 export default function Contact() {
-  const items = [
-    ...(hasEmail ? [{ icon: Mail, label: "Email", value: site.email, href: `mailto:${site.email}` }] : []),
-    ...(hasPhone ? [{ icon: Phone, label: "Phone", value: site.phone, href: `tel:${site.phone.replace(/\s/g, "")}` }] : []),
+  const items: { icon: typeof Mail; label: string; value: string; href?: string }[] = [
+    ...site.contacts.flatMap((c) => [
+      { icon: Mail, label: `Email ${c.name}`, value: c.email, href: `mailto:${c.email}` },
+      { icon: Phone, label: `Call ${c.name}`, value: c.phone, href: `tel:${c.phone.replace(/\s/g, "")}` },
+    ]),
     { icon: MapPin, label: "Location", value: site.location },
     { icon: Clock, label: "Operating hours", value: site.hours },
   ];
