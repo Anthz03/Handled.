@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check, ExternalLink } from "lucide-react";
 import { Reveal, CutText, Stagger, StaggerItem } from "@/components/Motion";
 import { DemoBadge } from "@/components/DemoBadge";
 import { MockupPanel } from "@/components/Mockup";
+import { VideoTabs } from "@/components/VideoTabs";
 import { ServiceCard } from "@/components/ServiceCard";
 import { Edge } from "@/components/Liquid";
 import { CTA } from "@/components/CTA";
@@ -55,7 +55,11 @@ export default async function ProjectDetail({ params }: Props) {
       <section className="container-x relative -mt-32 pb-16 md:-mt-44">
         <Reveal y={60}>
           <div className="group">
-            <MockupPanel type={p.mock} image={p.image} className={`mx-auto max-w-5xl rounded-2xl ${p.image ? "aspect-[16/10]" : "p-8 md:p-16"}`} />
+            {p.videos ? (
+              <VideoTabs videos={p.videos} poster={p.image} title={p.title} />
+            ) : (
+              <MockupPanel type={p.mock} image={p.image} className={`mx-auto max-w-5xl rounded-2xl ${p.image ? "aspect-[16/10]" : "p-8 md:p-16"}`} />
+            )}
           </div>
         </Reveal>
         {!p.image && <p className="mt-4 text-center text-sm text-slate">Illustration, not a screenshot</p>}
@@ -80,24 +84,6 @@ export default async function ProjectDetail({ params }: Props) {
         </dl>
       </section>
 
-      {p.screens && (
-        <section className="container-x pb-20">
-          <h2 className="text-3xl font-extrabold text-navy">A look inside</h2>
-          <p className="mt-2 text-sm text-slate">Screens from the system, filled with made-up sample data.</p>
-          <ul className="mt-8 grid gap-8 md:grid-cols-2">
-            {p.screens.map((s) => (
-              <li key={s.src}>
-                <figure>
-                  <a href={s.src} target="_blank" rel="noreferrer">
-                    <Image src={s.src} alt={`${s.label} screen`} width={1440} height={900} sizes="(min-width: 768px) 50vw, 100vw" className="w-full rounded-2xl border border-ink/15" />
-                  </a>
-                  <figcaption className="mt-3 font-semibold text-navy">{s.label}</figcaption>
-                </figure>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <section className="container-x grid gap-12 pb-20 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-10">
